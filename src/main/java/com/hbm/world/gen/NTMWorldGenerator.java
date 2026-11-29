@@ -53,6 +53,12 @@ public class NTMWorldGenerator implements IWorldGenerator {
 			structure = new JigsawPiece("spire", StructureManager.spire, -1);
 			spawnWeight = StructureConfig.spireSpawnWeight;
 		}});
+		/// ALTAR ///
+		NBTStructure.registerStructure(0, new SpawnCondition("altar") {{
+			canSpawn = biome -> biome.heightVariation <= 0.05F && !isWaterBiome(biome);
+			structure = new JigsawPiece("altar", StructureManager.altar, -1);
+			spawnWeight = StructureConfig.altarSpawnWeight;
+		}});
 
 		NBTStructure.registerStructure(0, new SpawnCondition("features") {{
 			canSpawn = biome -> !isWaterBiome(biome);

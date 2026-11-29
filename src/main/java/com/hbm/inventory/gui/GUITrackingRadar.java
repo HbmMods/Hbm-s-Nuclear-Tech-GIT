@@ -170,6 +170,15 @@ public class GUITrackingRadar extends GuiInfoContainer {
 				int p = (int) Math.ceil(tracking.progress * 168);
 				drawTexturedModalRect(guiLeft + 44, guiTop + 117, 0, 240, p, 9);
 			}
+			if(tracking.lastSecondaryTimer > 0) {
+				GL11.glColor3f(1F, 1F, 0F);
+				drawTexturedModalRect(guiLeft + 10, guiTop + 81, 0, 165, 14, 35);
+			}
+			if(tracking.lastTertiaryTimer > 0) {
+				GL11.glColor3f(1F, 1F, 0F);
+				drawTexturedModalRect(guiLeft + 26, guiTop + 81, 16, 165, 11, 35);
+			}
+			GL11.glColor3f(1F, 1F, 1F);
 		} else if(tracking.mode == 1) {
 			drawTexturedModalRect(guiLeft + 7, guiTop + 26, 232, 164, 18, 9);
 			drawTexturedModalRect(guiLeft + 10, guiTop + 81, 0, 165, 14, 35);

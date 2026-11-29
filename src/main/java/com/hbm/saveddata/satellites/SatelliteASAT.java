@@ -71,7 +71,7 @@ public class SatelliteASAT extends SatelliteBase {
 			SatelliteSavedData data = SatelliteSavedData.getData(world);
 			int freq = XSatelliteRegistry.getFreqFromTargetId(world, target);
 			
-			if(data.isFreqTaken(freq) && rand.nextBoolean()) {
+			if(data.isFreqTaken(freq) && (rand.nextBoolean() || target.equals(this.getPositionData()))) {
 				data.sats.remove(freq);
 				data.markDirty();
 				ASATCreator.composeEffect(world);

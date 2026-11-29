@@ -6,6 +6,7 @@ import com.hbm.inventory.recipes.loader.GenericRecipes;
 import com.hbm.items.ModItems;
 import com.hbm.items.machine.ItemCircuit.EnumCircuitType;
 import com.hbm.items.machine.ItemOrbitalAssembly.EnumOrbitalAssembly;
+import com.hbm.items.special.ItemSingularity.EnumSingularityType;
 
 import net.minecraft.item.ItemStack;
 
@@ -27,10 +28,13 @@ public class SpaceAssemblerRecipes extends GenericRecipes<GenericRecipeNoPower> 
 	public void registerDefaults() {
 		
 		int minute = 60 * 20;
-		
+
 		this.register((GenericRecipeNoPower) new GenericRecipeNoPower("space.crystalcircuit").setup(3 * minute, 0L)
 				.inputItems(new ComparableStack(ModItems.orbital_assembly, 1, EnumOrbitalAssembly.CRYSTAL_CIRCUIT))
 				.outputItems(DictFrame.fromOne(ModItems.circuit, EnumCircuitType.CRYSTAL)));
+		this.register((GenericRecipeNoPower) new GenericRecipeNoPower("space.singularity").setup(5 * minute, 0L)
+				.inputItems(new ComparableStack(ModItems.orbital_assembly, 1, EnumOrbitalAssembly.SINGULARITY))
+				.outputItems(DictFrame.fromOne(ModItems.singularity, EnumSingularityType.STANDARD)));
 	}
 
 	@Override

@@ -11,6 +11,7 @@ import com.hbm.main.MainRegistry;
 import com.hbm.main.NTMSounds;
 import com.hbm.util.EntityDamageUtil;
 import com.hbm.util.EnumUtil;
+import com.hbm.util.Vec3NT;
 
 import api.hbm.entity.IResistanceProvider;
 import net.minecraft.block.Block;
@@ -106,64 +107,66 @@ public class EntityMass extends EntityCreature implements IMob, IResistanceProvi
 			
 		} else {
 			
-			// targeting
-			/*List<EntityPlayer> players = worldObj.getEntitiesWithinAABB(EntityPlayer.class, this.boundingBox.expand(150, 150, 150));
-			if(!players.isEmpty()) {
-				EntityPlayer player = players.get(0);
-				Vec3NT vec = new Vec3NT(player.posX - posX, player.posY - posY, player.posZ - posZ);
-				if(vec.lengthVector() > 5) {
-					vec.normalizeSelf().multiply(0.2);
+			// entity following
+			if(this.getAttackTarget() != null) {
+				EntityLivingBase target = this.getAttackTarget();
+				Vec3NT vec = new Vec3NT(target.posX - posX, target.posY - posY, target.posZ - posZ);
+				if(vec.lengthVector() > 1) {
+					vec.normalizeSelf().multiply(0.25);
 					this.motionX = vec.xCoord;
 					this.motionY = vec.yCoord;
 					this.motionZ = vec.zCoord;
 				}
-			}*/
-			
-			this.moveTimer--;
-			
-			if(this.moveTimer <= 0) {
-				ForgeDirection newDir = EnumUtil.grabEnumSafely(ForgeDirection.class, rand.nextInt(6));
-				if(newDir != moveDir.getOpposite()) {
-					this.moveDir = newDir;
-					this.moveTimer = 100 + rand.nextInt(200);
+				
+			// patrol
+			} else {
+				
+				this.moveTimer--;
+				
+				if(this.moveTimer <= 0) {
+					ForgeDirection newDir = EnumUtil.grabEnumSafely(ForgeDirection.class, rand.nextInt(6));
+					if(newDir != moveDir.getOpposite()) {
+						this.moveDir = newDir;
+						this.moveTimer = 100 + rand.nextInt(200);
+					}
+					
+					if(rand.nextInt(3) == 0 && worldObj.getHeightValue((int) Math.floor(posX), (int) Math.floor(posZ)) < posY - 2) {
+						this.moveDir = ForgeDirection.DOWN;
+					}
 				}
 				
-				if(rand.nextInt(3) == 0 && worldObj.getHeightValue((int) Math.floor(posX), (int) Math.floor(posZ)) < posY - 2) {
-					this.moveDir = ForgeDirection.DOWN;
+				if(homeY < 0) {
+					this.homeX = (int) Math.floor(posX);
+					this.homeY = (int) Math.floor(posY);
+					this.homeZ = (int) Math.floor(posZ);
 				}
-			}
-			
-			if(homeY < 0) {
-				this.homeX = (int) Math.floor(posX);
-				this.homeY = (int) Math.floor(posY);
-				this.homeZ = (int) Math.floor(posZ);
-			}
-			
-			int range = 50;
-
-			if(posY > homeY + range) this.moveDir = Library.NEG_Y;
-			else if(posY < homeY - range) this.moveDir = Library.POS_Y;
-			else if(posX > homeX + range) this.moveDir = Library.NEG_X;
-			else if(posX < homeX - range) this.moveDir = Library.POS_X;
-			else if(posZ > homeZ + range) this.moveDir = Library.NEG_Z;
-			else if(posZ < homeZ - range) this.moveDir = Library.POS_Z;
-			
-			if(this.posY < 0) this.moveDir = ForgeDirection.UP;
-
-			this.motionX = moveDir.offsetX * 0.2;
-			this.motionY = moveDir.offsetY * 0.2;
-			this.motionZ = moveDir.offsetZ * 0.2;
-			
-			// break intersecting blocks
-			if((this.ticksExisted + this.getEntityId()) % 10 == 0) {
-				int x = (int) Math.floor(posX);
-				int y = (int) Math.floor(posY + 1.5);
-				int z = (int) Math.floor(posZ);
 				
-				for(int i = x - 1; i <= x + 1; i++) {
-					for(int j = y - 1; j <= y + 1; j++) {
-						for(int k = z - 1; k <= z + 1; k++) {
-							if(j > 0) worldObj.func_147480_a(i, j, k, false);
+				int range = 50;
+	
+				if(posY > homeY + range) this.moveDir = Library.NEG_Y;
+				else if(posY < homeY - range) this.moveDir = Library.POS_Y;
+				else if(posX > homeX + range) this.moveDir = Library.NEG_X;
+				else if(posX < homeX - range) this.moveDir = Library.POS_X;
+				else if(posZ > homeZ + range) this.moveDir = Library.NEG_Z;
+				else if(posZ < homeZ - range) this.moveDir = Library.POS_Z;
+				
+				if(this.posY < 0) this.moveDir = ForgeDirection.UP;
+	
+				this.motionX = moveDir.offsetX * 0.2;
+				this.motionY = moveDir.offsetY * 0.2;
+				this.motionZ = moveDir.offsetZ * 0.2;
+				
+				// break intersecting blocks
+				if((this.ticksExisted + this.getEntityId()) % 10 == 0) {
+					int x = (int) Math.floor(posX);
+					int y = (int) Math.floor(posY + 1.5);
+					int z = (int) Math.floor(posZ);
+					
+					for(int i = x - 1; i <= x + 1; i++) {
+						for(int j = y - 1; j <= y + 1; j++) {
+							for(int k = z - 1; k <= z + 1; k++) {
+								if(j > 0) worldObj.func_147480_a(i, j, k, false);
+							}
 						}
 					}
 				}
@@ -171,7 +174,7 @@ public class EntityMass extends EntityCreature implements IMob, IResistanceProvi
 		}
 		
 		if((this.ticksExisted + this.getEntityId()) % 100 == 0)
-			worldObj.playSoundEffect(posX, posY, posZ, NTMSounds.MASS_SCREAM, 10F, 0.5F);
+			worldObj.playSoundEffect(posX, posY, posZ, NTMSounds.MASS_SCREAM, 10F, 1F);
 		if(rand.nextInt(2) == 0)
 			worldObj.playSoundEffect(posX, posY, posZ, NTMSounds.ASSEMBLER_STRIKE, 1F, 0.5F + rand.nextFloat() * 0.25F);
 		if(rand.nextInt(20) == 0)
@@ -180,7 +183,24 @@ public class EntityMass extends EntityCreature implements IMob, IResistanceProvi
 
 	@Override
 	protected void updateEntityActionState() {
-
+		
+		EntityLivingBase target = this.getAttackTarget();
+		
+		if(target != null) {
+			if(this.getDistanceSqToEntity(target) > 150 * 150) this.setAttackTarget(null);
+			if(!target.isEntityAlive()) this.setAttackTarget(null);
+		}
+		
+		if(this.ticksExisted % 20 == 0 && this.getAttackTarget() == null) {
+			
+			List<EntityPlayer> players = worldObj.getEntitiesWithinAABB(EntityPlayer.class, this.boundingBox.expand(150, 150, 150));
+			for(EntityPlayer player : players) {
+				if(this.getEntitySenses().canSee(player)) {
+					this.setAttackTarget(player);
+					break;
+				}
+			}
+		}
 	}
 	
 	public static class MassFragment {

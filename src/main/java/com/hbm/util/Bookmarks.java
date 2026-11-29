@@ -19,23 +19,23 @@ public class Bookmarks<T> {
 		this.capacity = capacity;
 		this.map = new LinkedHashMap<T, Object>(capacity, 0.75f, false) {
 			@Override
-            protected boolean removeEldestEntry(Entry<T, Object> eldest) {
-                return this.size() > Bookmarks.this.capacity;
-            }
+			protected boolean removeEldestEntry(Entry<T, Object> eldest) {
+				return this.size() > Bookmarks.this.capacity;
+			}
 		};
 	}
 
 	public int size() {
-        return this.map.size();
-    }
+		return this.map.size();
+	}
 
-    public Set<T> set() {
-    	return this.map.keySet();
-    }
+	public Set<T> set() {
+		return this.map.keySet();
+	}
 
-    /**
-    * @return <tt>true</tt> if the item was already bookmarked
-    */
+	/**
+	 * @return <tt>true</tt> if the item was already bookmarked
+	 */
 	public boolean add(T item) {
 		return this.map.put(item, AWAWA) != null;
 	}

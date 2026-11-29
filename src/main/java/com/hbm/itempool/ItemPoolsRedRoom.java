@@ -14,6 +14,7 @@ public class ItemPoolsRedRoom {
 	public static final String POOL_RED_PEDESTAL = "POOL_RED_PEDESTAL";
 	public static final String POOL_BLACK_SLAB = "POOL_BLACK_SLAB";
 	public static final String POOL_BLACK_PART = "POOL_BLACK_PART";
+	public static final String TEMPORARY_GLUNCH_BEYOND_BLACK_ROOM_ITEM_POOL = "TEMPORARY_GLUNCH_BEYOND_BLACK_ROOM_ITEM_POOL";
 	
 	public static void init() {
 		
@@ -64,6 +65,15 @@ public class ItemPoolsRedRoom {
 					weighted(ModItems.item_secret, EnumSecretType.CONTROLLER.ordinal(), 1, 1, 10),
 					weighted(ModItems.item_secret, EnumSecretType.CANISTER.ordinal(), 1, 1, 10),
 					weighted(ModItems.blueprint_folder, 2, 1, 1, 1),
+			};
+		}};
+		
+		//evil
+		new ItemPool(TEMPORARY_GLUNCH_BEYOND_BLACK_ROOM_ITEM_POOL) {{
+			this.pool = new WeightedRandomChestContent[] {
+					weighted(ModItems.item_secret, EnumSecretType.ABERRATOR.ordinal(), 2, 2, 10),
+					weighted(ModItems.item_secret, EnumSecretType.FOLLY.ordinal(), 2, 2, 10),
+					weighted(ModItems.blueprint_folder, 2, 1, 1, 10),
 			};
 		}};
 	}

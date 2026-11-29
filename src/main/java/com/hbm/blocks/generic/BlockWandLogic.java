@@ -28,6 +28,7 @@ import net.minecraft.client.renderer.texture.IIconRegister;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.init.Blocks;
+import net.minecraft.item.Item;
 import net.minecraft.item.ItemBlock;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
@@ -42,6 +43,7 @@ import net.minecraftforge.common.util.ForgeDirection;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Random;
 
 public class BlockWandLogic extends BlockContainer implements ILookOverlay, IToolable, ITooltipProvider, IBlockSideRotation, IBomb {
 
@@ -50,6 +52,8 @@ public class BlockWandLogic extends BlockContainer implements ILookOverlay, IToo
 	public BlockWandLogic() {
 		super(Material.iron);
 	}
+
+	@Override public Item getItemDropped(int i, Random raand, int j) { return null; }
 
 	@Override
 	@SideOnly(Side.CLIENT)
@@ -275,6 +279,7 @@ public class BlockWandLogic extends BlockContainer implements ILookOverlay, IToo
 		@Override
 		public void writeToNBT(NBTTagCompound nbt) {
 			super.writeToNBT(nbt);
+			nbt.setBoolean("triggerReplace", triggerReplace);
 			nbt.setString("actionID", actionID);
 			nbt.setString("conditionID", conditionID);
 			if(interactionID != null)
@@ -289,6 +294,7 @@ public class BlockWandLogic extends BlockContainer implements ILookOverlay, IToo
 		@Override
 		public void readFromNBT(NBTTagCompound nbt) {
 			super.readFromNBT(nbt);
+			triggerReplace = nbt.getBoolean("triggerReplace");
 			actionID = nbt.getString("actionID");
 			conditionID = nbt.getString("conditionID");
 			if(nbt.hasKey("interactionID"))

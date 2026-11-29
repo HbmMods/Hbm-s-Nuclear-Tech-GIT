@@ -94,6 +94,7 @@ public class StructureManager {
 	public static final NBTStructure repeater_radio = new NBTStructure(new ResourceLocation(RefStrings.MODID, "structures/repeater_radio.nbt"));
 
 	public static final NBTStructure spire = new NBTStructure(new ResourceLocation(RefStrings.MODID, "structures/spire.nbt"));
+	public static final NBTStructure altar = new NBTStructure(new ResourceLocation(RefStrings.MODID, "structures/altar.nbt"));
 	
 	public static final NBTStructure falloutshelter_house = new NBTStructure(new ResourceLocation(RefStrings.MODID, "structures/falloutshelter_house.nbt"));
 	public static final NBTStructure abandoned_arcticstation = new NBTStructure(new ResourceLocation(RefStrings.MODID, "structures/abandoned_arcticstation.nbt"));

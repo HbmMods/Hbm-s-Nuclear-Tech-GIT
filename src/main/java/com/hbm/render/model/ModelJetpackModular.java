@@ -2,8 +2,8 @@ package com.hbm.render.model;
 
 import org.lwjgl.opengl.GL11;
 
-import com.hbm.items.armor.JetpackModular;
 import com.hbm.items.armor.JetpackPart.EnumJetpackPart;
+import com.hbm.items.armor.jetpack.JetpackModular;
 import com.hbm.main.ResourceManager;
 import com.hbm.render.loader.ModelRendererObj;
 

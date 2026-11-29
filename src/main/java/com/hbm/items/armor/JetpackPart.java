@@ -5,6 +5,7 @@ import com.hbm.inventory.fluid.FluidType;
 import com.hbm.inventory.fluid.Fluids;
 import com.hbm.items.ItemEnumMulti;
 import com.hbm.items.ModItems;
+import com.hbm.items.armor.jetpack.JetpackModular;
 import com.hbm.util.EnumUtil;
 
 import net.minecraft.entity.player.EntityPlayer;
@@ -18,9 +19,9 @@ public class JetpackPart extends ItemEnumMulti {
 	}
 
 	public static enum EnumJetpackPart {
-		TANK_COALGAS(Fluids.COALGAS, 1_000),
-		TANK_KEROSENE(Fluids.KEROSENE, 2_000),
-		TANK_JETFUEL(Fluids.KEROSENE_REFORM, 4000),
+		TANK_COALGAS(Fluids.COALGAS, 1_000, 0.75F),
+		TANK_KEROSENE(Fluids.KEROSENE, 2_000, 1F),
+		TANK_JETFUEL(Fluids.KEROSENE_REFORM, 4000, 1.25F),
 		EXTENSION_TANKS(6_000),
 		THRUSTERS(0.1),
 		THRUSTER_LARGE(0.3),
@@ -32,12 +33,13 @@ public class JetpackPart extends ItemEnumMulti {
 		public double velocity;
 		
 		private EnumJetpackPart() { }
-		private EnumJetpackPart(int tankSize) { this(null, tankSize); }
+		private EnumJetpackPart(int tankSize) { this(null, tankSize, 0F); }
 		private EnumJetpackPart(double velocity) { this.velocity = velocity; }
 
-		private EnumJetpackPart(FluidType tankType, int tankSize) {
+		private EnumJetpackPart(FluidType tankType, int tankSize, double velocity) {
 			this.tankType = tankType;
 			this.tankSize = tankSize;
+			this.velocity = velocity;
 		}
 	}
 	

@@ -4,7 +4,8 @@ import java.util.Random;
 
 import com.hbm.blocks.ModBlocks;
 import com.hbm.blocks.generic.BlockPedestal.TileEntityPedestal;
-import com.hbm.items.ModItems;
+import com.hbm.itempool.ItemPool;
+import com.hbm.itempool.ItemPoolsRedRoom;
 import com.hbm.lib.Library;
 import com.hbm.lib.RefStrings;
 
@@ -112,6 +113,6 @@ public class BlockRedBrick extends Block {
 		
 		world.setBlock(x, y + 1, z, ModBlocks.pedestal, 1, 3);
 		TileEntityPedestal pedestal = (TileEntityPedestal) world.getTileEntity(x, y + 1, z);
-		pedestal.item = new ItemStack(ModItems.nothing);
+		pedestal.item = ItemPool.getStack(ItemPoolsRedRoom.TEMPORARY_GLUNCH_BEYOND_BLACK_ROOM_ITEM_POOL, world.rand);
 	}
 }

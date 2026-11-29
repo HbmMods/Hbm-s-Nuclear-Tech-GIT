@@ -18,6 +18,7 @@ import com.hbm.saveddata.satellites.SatelliteRayScan.RayEvent;
 import com.hbm.tileentity.IGUIProvider;
 import com.hbm.tileentity.TileEntityMachineBase;
 import com.hbm.tileentity.TilePort.PortDef;
+import com.hbm.tileentity.network.RTTYSystem;
 import com.hbm.tileentity.TilePortShapes;
 import com.hbm.util.BobMathUtil;
 import com.hbm.util.Compat;
@@ -116,6 +117,7 @@ public class TileEntityMachineTrackingRadar extends TileEntityMachineBase implem
 						if(progress >= 1D) {
 							progress -= 1D;
 							this.discoverNewSat();
+							this.markChanged();
 						}
 					}
 					
@@ -193,6 +195,8 @@ public class TileEntityMachineTrackingRadar extends TileEntityMachineBase implem
 		super.serialize(buf);
 		buf.writeLong(power);
 		buf.writeByte((byte) mode);
+		buf.writeByte((byte) lastSecondaryTimer);
+		buf.writeByte((byte) lastTertiaryTimer);
 		buf.writeFloat((float) progress); // client doesn't need as much precision
 		buf.writeBoolean(wasActive);
 		
@@ -215,6 +219,8 @@ public class TileEntityMachineTrackingRadar extends TileEntityMachineBase implem
 		super.deserialize(buf);
 		this.power = buf.readLong();
 		this.mode = buf.readByte();
+		this.lastSecondaryTimer = buf.readByte();
+		this.lastTertiaryTimer = buf.readByte();
 		this.progress = buf.readFloat();
 		this.wasActive = buf.readBoolean();
 		
@@ -246,6 +252,7 @@ public class TileEntityMachineTrackingRadar extends TileEntityMachineBase implem
 	public void readFromNBT(NBTTagCompound nbt) {
 		super.readFromNBT(nbt);
 		this.power = nbt.getLong("power");
+		this.progress = nbt.getDouble("progress");
 		this.mode = nbt.getInteger("mode");
 		this.dataStream = nbt.getInteger("dataStream");
 		this.lastSecondaryTimer = nbt.getInteger("lastSecondaryTimer");
@@ -266,12 +273,13 @@ public class TileEntityMachineTrackingRadar extends TileEntityMachineBase implem
 	public void writeToNBT(NBTTagCompound nbt) {
 		super.writeToNBT(nbt);
 		nbt.setLong("power", power);
+		nbt.setDouble("progress", progress);
 		nbt.setInteger("mode", mode);
 		nbt.setInteger("dataStream", dataStream);
 		nbt.setInteger("lastSecondaryTimer", lastSecondaryTimer);
 		nbt.setInteger("lastTertiaryTimer", lastTertiaryTimer);
-		nbt.setIntArray("lastSecondary", lastSecondary.toArray());
-		nbt.setIntArray("lastTertiary", lastTertiary.toArray());
+		if(lastSecondary != null) nbt.setIntArray("lastSecondary", lastSecondary.toArray());
+		if(lastTertiary != null) nbt.setIntArray("lastTertiary", lastTertiary.toArray());
 		
 		nbt.setInteger("satCount", knownSats.size());
 		for(int i = 0; i < knownSats.size(); i++) {
@@ -334,10 +342,11 @@ public class TileEntityMachineTrackingRadar extends TileEntityMachineBase implem
 	@Override
 	public String[] getFunctionInfo() {
 		return new String[] {
-				PREFIX_VALUE + "datastream",
-				PREFIX_VALUE + "detectioncount",
+				this.mode > 0 ? PREFIX_VALUE + "datastream" : PREFIX_VALUE + "detectioncount",
 				PREFIX_FUNCTION + "sec" + NAME_SEPARATOR + "x" + PARAM_SEPARATOR + "y" + PARAM_SEPARATOR + "z" + PARAM_SEPARATOR + "data",
 				PREFIX_FUNCTION + "tert" + NAME_SEPARATOR + "x" + PARAM_SEPARATOR + "y" + PARAM_SEPARATOR + "z" + PARAM_SEPARATOR + "data",
+				PREFIX_FUNCTION + "getdata" + NAME_SEPARATOR + "index" + PARAM_SEPARATOR + "returnfreq",
+				PREFIX_FUNCTION + "clear",
 		};
 	}
 
@@ -369,6 +378,18 @@ public class TileEntityMachineTrackingRadar extends TileEntityMachineBase implem
 				this.lastTertiary = pos;
 				this.lastTertiaryTimer = 20;
 			}
+		}
+
+		if(name.equals(PREFIX_FUNCTION + "getdata") && params.length == 2) {
+			int index = IRORInteractive.parseInt(params[0]) - 1;
+			if(index < 0 || index >= this.knownSats.size()) return null;
+			int[] sat = this.knownSats.get(index);
+			RTTYSystem.broadcast(worldObj, params[1], sat[1] + "-" + sat[2] + "-" + sat[3]);
+		}
+
+		if(name.equals(PREFIX_FUNCTION + "clear")) {
+			this.knownSats.clear();
+			this.markChanged();
 		}
 		
 		return null;

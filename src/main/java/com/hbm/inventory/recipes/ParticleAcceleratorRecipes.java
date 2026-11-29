@@ -14,6 +14,7 @@ import com.hbm.inventory.RecipesCommon.ComparableStack;
 import com.hbm.inventory.RecipesCommon.OreDictStack;
 import com.hbm.inventory.recipes.loader.SerializableRecipe;
 import com.hbm.items.ModItems;
+import com.hbm.items.special.ItemSingularity.EnumSingularityType;
 import com.hbm.items.ItemEnums.EnumExpensiveType;
 
 import net.minecraft.init.Items;
@@ -81,6 +82,13 @@ public class ParticleAcceleratorRecipes extends SerializableRecipe {
 				12_500,
 				new ItemStack(ModItems.particle_sparkticle),
 				new ItemStack(ModItems.dust)
+				));
+		recipes.add(new ParticleAcceleratorRecipe(
+				new ComparableStack(ModItems.particle_copper),
+				new OreDictStack(U238.billet()),
+				10_000,
+				new ItemStack(ModItems.singularity, 1, EnumSingularityType.PROTO.ordinal()),
+				new ItemStack(ModItems.nuclear_waste_tiny)
 				));
 		recipes.add(new ParticleAcceleratorRecipe(
 				new ComparableStack(ModItems.particle_sparkticle),

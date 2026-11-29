@@ -10,6 +10,11 @@
   * Mutated anthrax can be used to make a brand new type of shotgun shell
 * Orbital anti-satellite platform
   * A satellite that can fire missiles at other satellites
+* Satellite tracking radar
+  * Three tracking radars linked via ROR can detect satellites in orbit and generate targeting data
+  * Targeting data is what's used for anti-satellite platforms to shoot down satellites
+* Modular jetpack
+  * Not entirely finished, still lacking HUD elements, recipes and VFX
 
 ## Changed
 * Updated russian localization
@@ -29,6 +34,9 @@
 * Removed the unused coil strength stats from the legacy coil blocks
 * Flue gas can now be hydrotreated into sour gas and CO2
 * CO2 can now be hydrotreated into LPS and petroleum gas
+* Removed the syngas to solid fuel recipe in the pyrolysis oven, preventing a potential recipe collision when making tungsten carbide
+* Pedestals are now obtainable even without red rooms
+* Reworked singularities, there's now fewer variants, they use metadata, and they all originate from super dense matter which is made in the particle accelerator and processed further in the 0G assembler
 
 ## Fixed
 * Fixed panzerschreck reload taking 1.5 seconds longer than intended
@@ -36,3 +44,5 @@
 * Fixed incorrect port offsets for fluids on the chemical factory
 * Fixed drone crates having bad disease and not working with fluids
 * Fixed zirconium pile rod recipe being inconsistent in the anvil and assembly machine
+* Fixed a bunch of exploits
+  * Don't worry about it. Don't worry about it. *Don't worry about it.*

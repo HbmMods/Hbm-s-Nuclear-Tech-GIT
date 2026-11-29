@@ -29,6 +29,7 @@ import com.hbm.items.ItemCustomLore;
 import com.hbm.items.ModItems;
 import com.hbm.items.armor.*;
 import com.hbm.items.armor.JetpackPart.EnumJetpackPart;
+import com.hbm.items.armor.jetpack.JetpackModular;
 import com.hbm.items.machine.ItemDepletedFuel;
 import com.hbm.items.machine.ItemFluidDuct;
 import com.hbm.items.machine.ItemRBMKPellet;

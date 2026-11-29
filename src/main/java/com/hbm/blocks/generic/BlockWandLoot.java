@@ -3,6 +3,7 @@ package com.hbm.blocks.generic;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Random;
 import java.util.UUID;
 
 import com.hbm.blocks.IBlockSideRotation;
@@ -37,6 +38,7 @@ import net.minecraft.client.renderer.texture.IIconRegister;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.inventory.IInventory;
+import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.tileentity.TileEntity;
@@ -58,6 +60,8 @@ public class BlockWandLoot extends BlockContainer implements ILookOverlay, ITool
 	public BlockWandLoot() {
 		super(Material.iron);
 	}
+
+	@Override public Item getItemDropped(int i, Random raand, int j) { return null; }
 
 	@Override
 	@SideOnly(Side.CLIENT)

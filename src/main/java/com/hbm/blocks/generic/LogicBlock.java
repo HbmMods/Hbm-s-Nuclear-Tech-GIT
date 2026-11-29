@@ -11,6 +11,7 @@ import net.minecraft.block.BlockContainer;
 import net.minecraft.block.material.Material;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.init.Blocks;
+import net.minecraft.item.Item;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.network.NetworkManager;
 import net.minecraft.network.Packet;
@@ -21,6 +22,7 @@ import net.minecraft.world.IBlockAccess;
 import net.minecraft.world.World;
 import net.minecraftforge.common.util.ForgeDirection;
 
+import java.util.Random;
 import java.util.function.Consumer;
 import java.util.function.Function;
 
@@ -29,6 +31,8 @@ public class LogicBlock extends BlockContainer {
 	public LogicBlock() {
 		super(Material.rock);
 	}
+
+	@Override public Item getItemDropped(int i, Random raand, int j) { return null; }
 
 	@Override
 	public TileEntity createNewTileEntity(World world, int meta) {
@@ -49,15 +53,6 @@ public class LogicBlock extends BlockContainer {
 
 		return super.getIcon(world, x, y, z, side);
 	}
-
-	/*
-	@Override
-	public boolean isOpaqueCube() {
-		return this != ModBlocks.logic_block_invis;
-		 this == ModBlocks.logic_block_invis ? -1 :
-	}*/
-
-
 
 	@Override
 	public boolean onBlockActivated(World worldIn, int x, int y, int z, EntityPlayer player, int side, float subX, float subY, float subZ) {

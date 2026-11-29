@@ -7,10 +7,7 @@ import org.apache.logging.log4j.Level;
 import com.hbm.config.BombConfig;
 import com.hbm.config.GeneralConfig;
 import com.hbm.config.WeaponConfig;
-import com.hbm.entity.effect.EntityBlackHole;
 import com.hbm.entity.effect.EntityCloudFleija;
-import com.hbm.entity.effect.EntityRagingVortex;
-import com.hbm.entity.effect.EntityVortex;
 import com.hbm.entity.logic.EntityNukeExplosionMK3;
 import com.hbm.explosion.ExplosionChaos;
 import com.hbm.explosion.vanillant.ExplosionVNT;
@@ -106,54 +103,6 @@ public class ItemDrop extends Item {
 						}
 					}
 				}
-				if (stack.getItem() != null && stack.getItem() == ModItems.singularity && WeaponConfig.dropSing) {
-					if (!entityItem.worldObj.isRemote) {
-
-						EntityVortex bl = new EntityVortex(entityItem.worldObj, 1.5F);
-						bl.posX = entityItem.posX;
-						bl.posY = entityItem.posY;
-						bl.posZ = entityItem.posZ;
-						entityItem.worldObj.spawnEntityInWorld(bl);
-					}
-				}
-				if (stack.getItem() != null && stack.getItem() == ModItems.singularity_counter_resonant && WeaponConfig.dropSing) {
-					if (!entityItem.worldObj.isRemote) {
-
-						EntityVortex bl = new EntityVortex(entityItem.worldObj, 2.5F);
-						bl.posX = entityItem.posX;
-						bl.posY = entityItem.posY;
-						bl.posZ = entityItem.posZ;
-						entityItem.worldObj.spawnEntityInWorld(bl);
-					}
-				}
-				if (stack.getItem() != null && stack.getItem() == ModItems.singularity_super_heated && WeaponConfig.dropSing) {
-					if (!entityItem.worldObj.isRemote) {
-
-						EntityVortex bl = new EntityVortex(entityItem.worldObj, 2.5F);
-						bl.posX = entityItem.posX;
-						bl.posY = entityItem.posY;
-						bl.posZ = entityItem.posZ;
-						entityItem.worldObj.spawnEntityInWorld(bl);
-					}
-				}
-				if (stack.getItem() != null && stack.getItem() == ModItems.black_hole && WeaponConfig.dropSing) {
-					if (!entityItem.worldObj.isRemote) {
-						EntityBlackHole bl = new EntityBlackHole(entityItem.worldObj, 1.5F);
-						bl.posX = entityItem.posX;
-						bl.posY = entityItem.posY;
-						bl.posZ = entityItem.posZ;
-						entityItem.worldObj.spawnEntityInWorld(bl);
-					}
-				}
-				if (stack.getItem() != null && stack.getItem() == ModItems.singularity_spark && WeaponConfig.dropSing) {
-					if (!entityItem.worldObj.isRemote) {
-						EntityRagingVortex bl = new EntityRagingVortex(entityItem.worldObj, 3.5F);
-						bl.posX = entityItem.posX;
-						bl.posY = entityItem.posY;
-						bl.posZ = entityItem.posZ;
-						entityItem.worldObj.spawnEntityInWorld(bl);
-					}
-				}
 				if (stack.getItem() != null && stack.getItem() == ModItems.crystal_xen && WeaponConfig.dropCrys) {
 					if (!entityItem.worldObj.isRemote) {
 						ExplosionChaos.floater(entityItem.worldObj, (int)entityItem.posX, (int)entityItem.posY, (int)entityItem.posZ, 25, 75);
@@ -183,34 +132,6 @@ public class ItemDrop extends Item {
 			list.add("Warning: Exposure to matter will");
 			list.add("create a fólkvangr field!");
 		}
-		if (this == ModItems.singularity) {
-			list.add("You may be asking:");
-			list.add("\"But HBM, a manifold with an undefined");
-			list.add("state of spacetime? How is this possible?\"");
-			list.add("Long answer short:");
-			list.add("\"I have no idea!\"");
-		}
-		if (this == ModItems.singularity_counter_resonant) {
-			list.add("Nullifies resonance of objects in");
-			list.add("non-euclidean space, creates variable");
-			list.add("gravity well. Spontaneously spawns");
-			list.add("tesseracts. If a tesseract happens to");
-			list.add("appear near you, do not look directly");
-			list.add("at it.");
-		}
-		if (this == ModItems.singularity_super_heated) {
-			list.add("Continuously heats up matter by");
-			list.add("resonating every planck second.");
-			list.add("Tends to catch fire or to create");
-			list.add("small plasma arcs. Not edible.");
-		}
-		if (this == ModItems.black_hole) {
-			list.add("Contains a regular singularity");
-			list.add("in the center. Large enough to");
-			list.add("stay stable. It's not the end");
-			list.add("of the world as we know it,");
-			list.add("and I don't feel fine.");
-		}
 		if (this == ModItems.detonator_deadman) {
 			list.add("Shift right-click to set position,");
 			list.add("drop to detonate!");
@@ -229,34 +150,30 @@ public class ItemDrop extends Item {
 	}
 	
 	@Override
-    public boolean onItemUse(ItemStack stack, EntityPlayer player, World world, int x, int y, int z, int p_77648_7_, float p_77648_8_, float p_77648_9_, float p_77648_10_)
-    {
+	public boolean onItemUse(ItemStack stack, EntityPlayer player, World world, int x, int y, int z, int p_77648_7_, float p_77648_8_, float p_77648_9_, float p_77648_10_) {
 		if(this != ModItems.detonator_deadman) {
 			return super.onItemUse(stack, player, world, x, y, z, p_77648_7_, p_77648_8_, p_77648_9_, p_77648_10_);
 		}
-		
-		if(stack.stackTagCompound == null)
-		{
+
+		if(stack.stackTagCompound == null) {
 			stack.stackTagCompound = new NBTTagCompound();
 		}
-		
-		if(player.isSneaking())
-		{
+
+		if(player.isSneaking()) {
 			stack.stackTagCompound.setInteger("x", x);
 			stack.stackTagCompound.setInteger("y", y);
 			stack.stackTagCompound.setInteger("z", z);
-			
-			if(world.isRemote)
-			{
+
+			if(world.isRemote) {
 				player.addChatMessage(new ChatComponentText("Position set!"));
 			}
-			
-	        world.playSoundAtEntity(player, "hbm:item.techBoop", 2.0F, 1.0F);
-        	
+
+			world.playSoundAtEntity(player, "hbm:item.techBoop", 2.0F, 1.0F);
+
 			return true;
 		}
-		
+
 		return false;
-    }
+	}
 
 }

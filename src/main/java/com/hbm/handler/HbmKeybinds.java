@@ -33,6 +33,7 @@ public class HbmKeybinds {
 
 	public static KeyBinding calculatorKey = new KeyBinding(category + ".calculator", Keyboard.KEY_N, category);
 	public static KeyBinding jetpackKey = new KeyBinding(category + ".toggleBack", Keyboard.KEY_C, category);
+	public static KeyBinding jetpackCycleKey = new KeyBinding(category + ".cycleJetpack", Keyboard.KEY_F, category);
 	public static KeyBinding magnetKey = new KeyBinding(category + ".toggleMagnet", Keyboard.KEY_Z, category);
 	public static KeyBinding hudKey = new KeyBinding(category + ".toggleHUD", Keyboard.KEY_V, category);
 	public static KeyBinding dashKey = new KeyBinding(category + ".dash", Keyboard.KEY_LSHIFT, category);
@@ -59,6 +60,7 @@ public class HbmKeybinds {
 	public static void register() {
 		ClientRegistry.registerKeyBinding(calculatorKey);
 		ClientRegistry.registerKeyBinding(jetpackKey);
+		ClientRegistry.registerKeyBinding(jetpackCycleKey);
 		ClientRegistry.registerKeyBinding(magnetKey);
 		ClientRegistry.registerKeyBinding(hudKey);
 		ClientRegistry.registerKeyBinding(dashKey);
@@ -218,6 +220,7 @@ public class HbmKeybinds {
 		}
 	}
 
+	// keybind to enum mapping happens in ClientProxy
 	public static enum EnumKeybind {
 		JETPACK,
 		TOGGLE_JETPACK,
@@ -237,6 +240,7 @@ public class HbmKeybinds {
 		GUN_PRIMARY,
 		GUN_SECONDARY,
 		GUN_TERTIARY,
-		RELOAD
+		RELOAD,
+		CYCLE_JETPACK
 	}
 }

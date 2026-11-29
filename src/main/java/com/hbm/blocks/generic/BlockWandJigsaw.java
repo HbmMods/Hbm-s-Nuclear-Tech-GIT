@@ -2,6 +2,7 @@ package com.hbm.blocks.generic;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Random;
 
 import org.lwjgl.input.Keyboard;
 
@@ -37,6 +38,7 @@ import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.init.Blocks;
 import net.minecraft.inventory.Container;
+import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.tileentity.TileEntity;
@@ -55,6 +57,8 @@ public class BlockWandJigsaw extends BlockContainer implements IBlockSideRotatio
 	public BlockWandJigsaw() {
 		super(Material.iron);
 	}
+
+	@Override public Item getItemDropped(int i, Random raand, int j) { return null; }
 
 	@Override
 	public TileEntity createNewTileEntity(World world, int meta) {
@@ -258,7 +262,7 @@ public class BlockWandJigsaw extends BlockContainer implements IBlockSideRotatio
 
 		@Override
 		public boolean hasPermission(EntityPlayer player) {
-			return true;
+			return this.getDistanceFrom(player.posX, player.posY, player.posZ) < 15 * 15 && player.capabilities.isCreativeMode;
 		}
 
 		@Override

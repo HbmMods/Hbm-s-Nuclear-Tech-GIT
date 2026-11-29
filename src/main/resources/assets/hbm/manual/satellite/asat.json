@@ -1,0 +1,11 @@
+{
+	"name": "Orbital Anti-Satellite Platform",
+	"icon": ["hbm:item.satellite", 1, 14],
+	"trigger": [["hbm:item.satellite", 1, 14], ["hbm:item.satellite", 1, 15]],
+	"title": {
+		"en_US": "Orbital Anti-Satellite Platform"
+	},
+	"content": {
+        "en_US": "Military satellite that can destroy other satellites in orbit. Needs to be supplied with anti-satellite missiles as well as targeting data from the [[satellite tracking radar|Satellite Tracking Radar]] to work. Anti-satellite missiles can be loaded by sending them to the same orbital frequency as the orbital platform. Each pack of missiles contains two, and the platform can hold four missiles in total. Missiles are only 50% accurate, so multiple may be required to take down an enemy satellite.<br><br>* '§egetmissilecount§r' writes the amount of loaded missiles to RX.<br>* '§efire §e<target §eid>§r' will fire a missile at the supplied satellite position, the position being three groups of numbers separated by a comma. Incorrect target IDs can still be fired at, however this will result in constant misses. If no ammo is loaded, 'NO AMMO' will be written to RX. Otherwise, it will output 'TARGET DESTROYED' or 'TARGET MISSED'.<br><br>The orbital platform has no input validation, it does not know what satellite belongs to what player and will happily fire at whatever target it is given, so for automated systems it is important to make exceptions for certain satellites. The orbital platform can also destroy itself, it will also do so with 100% accuracy, requiring just a single shot.<br><br>{{Template:SatOverview}}"
+	}
+}

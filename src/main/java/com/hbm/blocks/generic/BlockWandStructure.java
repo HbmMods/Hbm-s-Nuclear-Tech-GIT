@@ -7,6 +7,7 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Random;
 import java.util.Set;
 
 import com.hbm.config.ServerConfig;
@@ -64,6 +65,8 @@ public class BlockWandStructure extends BlockContainer implements IBlockMulti, I
 	public BlockWandStructure() {
 		super(Material.iron);
 	}
+
+	@Override public Item getItemDropped(int i, Random raand, int j) { return null; }
 
 	@Override
 	public TileEntity createNewTileEntity(World worldIn, int meta) {
@@ -346,7 +349,7 @@ public class BlockWandStructure extends BlockContainer implements IBlockMulti, I
 
 		@Override
 		public boolean hasPermission(EntityPlayer player) {
-			return player.getDistanceSq(xCoord + 0.5D, yCoord + 0.5D, zCoord + 0.5D) <= 64.0D;
+			return this.getDistanceFrom(player.posX, player.posY, player.posZ) < 15 * 15 && player.capabilities.isCreativeMode;
 		}
 
 		@Override

@@ -56,7 +56,6 @@ public class PyroOvenRecipes extends SerializableRecipe {
 		registerSFAuto(KEROSENE_REFORM);
 		registerSFAuto(SOURGAS);
 		registerSFAuto(REFORMGAS);
-		registerSFAuto(SYNGAS);
 		registerSFAuto(PETROLEUM);
 		registerSFAuto(LPG);
 		registerSFAuto(BIOFUEL);

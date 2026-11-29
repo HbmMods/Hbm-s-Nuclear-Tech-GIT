@@ -3,6 +3,7 @@ package com.hbm.packet.toserver;
 import java.io.IOException;
 
 import com.hbm.interfaces.IControlReceiver;
+import com.hbm.util.Compat;
 
 import cpw.mods.fml.common.network.simpleimpl.IMessage;
 import cpw.mods.fml.common.network.simpleimpl.IMessageHandler;
@@ -72,7 +73,7 @@ public class NBTControlPacket implements IMessage {
 			EntityPlayer p = ctx.getServerHandler().playerEntity;
 			if(p.worldObj == null) return null;
 
-			TileEntity te = p.worldObj.getTileEntity(m.x, m.y, m.z);
+			TileEntity te = Compat.getTileStandard(p.worldObj, m.x, m.y, m.z);
 
 			try {
 

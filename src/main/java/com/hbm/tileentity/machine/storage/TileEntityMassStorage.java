@@ -370,6 +370,12 @@ public class TileEntityMassStorage extends TileEntityCrateBase implements IContr
 	}
 
 	@Override
+	public void pasteSettings(NBTTagCompound nbt, int index, World world, EntityPlayer player, int x, int y, int z) {
+		if(this.getStockpile() > 0) return;
+		IControlReceiverFilter.super.pasteSettings(nbt, index, world, player, x, y, z);
+	}
+
+	@Override
 	public int[] getFilterSlots() {
 		return new int[]{1,2};
 	}

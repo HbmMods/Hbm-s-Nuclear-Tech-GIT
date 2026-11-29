@@ -12,10 +12,12 @@ import com.hbm.inventory.fluid.Fluids;
 import com.hbm.inventory.recipes.loader.GenericRecipe;
 import com.hbm.inventory.recipes.loader.GenericRecipes;
 import com.hbm.items.BrokenItem;
+import com.hbm.items.ItemEnums.EnumExpensiveType;
 import com.hbm.items.ItemEnums.EnumLegendaryType;
 import com.hbm.items.ModItems;
 import com.hbm.items.machine.ItemCircuit.EnumCircuitType;
 import com.hbm.items.machine.ItemOrbitalAssembly.EnumOrbitalAssembly;
+import com.hbm.items.special.ItemSingularity.EnumSingularityType;
 
 import net.minecraft.init.Items;
 import net.minecraft.item.Item;
@@ -48,6 +50,18 @@ public class PrecAssRecipes extends GenericRecipes<GenericRecipe> {
 						new ComparableStack(ModItems.circuit, 16, EnumCircuitType.PCB),
 						new OreDictStack(BSCCO.wireDense(), 4)),
 				DictFrame.fromOne(ModItems.orbital_assembly, EnumOrbitalAssembly.CRYSTAL_CIRCUIT), GeneralConfig.enableExpensiveMode ? 25 : 50, 100);
+		
+		registerPair(new GenericRecipe("precass.singularity").setup(600, 20_000L)
+				.inputItems(new ComparableStack(ModItems.singularity, 1, EnumSingularityType.PROTO),
+						new OreDictStack(SA326.dust(), 32),
+						new OreDictStack(ANY_RESISTANTALLOY.plateWelded(), 8),
+						new OreDictStack(BSCCO.wireDense(), 16))
+				.inputItemsEx(new ComparableStack(ModItems.singularity, 1, EnumSingularityType.PROTO),
+						new OreDictStack(SA326.dust(), 32),
+						new OreDictStack(ANY_RESISTANTALLOY.plateWelded(), 16),
+						new OreDictStack(BSCCO.wireDense(), 16),
+						new ComparableStack(ModItems.item_expensive, 1, EnumExpensiveType.DEGENERATE_MATTER)),
+				DictFrame.fromOne(ModItems.orbital_assembly, EnumOrbitalAssembly.SINGULARITY), GeneralConfig.enableExpensiveMode ? 25 : 50, 100);
 
 		// i cast: bleeding anus
 		// i cast: XL horse dildo (unlubed)

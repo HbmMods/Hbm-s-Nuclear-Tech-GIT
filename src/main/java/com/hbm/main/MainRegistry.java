@@ -1682,6 +1682,10 @@ public class MainRegistry {
 		ignoreMappings.add("hbm:item.waste_plate_sa326");
 		ignoreMappings.add("hbm:item.waste_plate_ra226be");
 		ignoreMappings.add("hbm:item.waste_plate_pu238be");
+		ignoreMappings.add("hbm:item.singularity_counter_resonant");
+		ignoreMappings.add("hbm:item.singularity_super_heated");
+		ignoreMappings.add("hbm:item.black_hole");
+		ignoreMappings.add("hbm:item.singularity_spark");
 		
 		/// REMAP ///
 		remapItems.put("hbm:item.gadget_explosive8", ModItems.early_explosive_lenses);
