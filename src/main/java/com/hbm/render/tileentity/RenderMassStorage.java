@@ -87,12 +87,12 @@ public class RenderMassStorage extends TileEntitySpecialRenderer {
 
 				GL11.glScalef(4.0F / 16.0F, 4.0F / 16.0F, 4.0F / 16.0F);
 
-				int fontColor = 0x00FF00;
+				int fontColor = storage.output ? 0xff0000 : 0x00FF00;
 
 				// funky text shadow rendering with no z-fighting and alpha testing still enabled
 				mc.fontRenderer.drawString(text, textX + 1, textY + 1, (fontColor & 16579836) >> 2 | fontColor & -16777216);
 				GL11.glTranslatef(0, 0, 1);
-				mc.fontRenderer.drawString(text, textX, textY, 0x00FF00);
+				mc.fontRenderer.drawString(text, textX, textY, fontColor);
 
 			}
 			GL11.glPopMatrix();

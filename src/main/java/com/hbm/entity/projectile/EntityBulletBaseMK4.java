@@ -5,6 +5,7 @@ import com.hbm.blocks.generic.BlockRedBrick;
 import com.hbm.items.weapon.sedna.BulletConfig;
 import com.hbm.items.weapon.sedna.factory.XFactoryTool;
 import com.hbm.util.BobMathUtil;
+import com.hbm.util.HitscanUtil;
 import com.hbm.util.TrackerUtil;
 import com.hbm.util.Vec3NT;
 
@@ -176,6 +177,13 @@ public class EntityBulletBaseMK4 extends EntityThrowableInterp implements IEntit
 		if(!worldObj.isRemote && this.ticksExisted > config.expires) this.setDead();
 		
 		if(this.config.onUpdate != null) this.config.onUpdate.accept(this);
+	}
+
+	@Override
+	public MovingObjectPosition doHitscan(Vec3 pos, Vec3 nextPos) {
+		//return this.worldObj.func_147447_a(pos, nextPos, false, true, false);
+		
+		return HitscanUtil.hitscanBlocks(worldObj, pos, nextPos, 200, false, true, false, HitscanUtil.BULLET_COLLISION);
 	}
 	
 	@Override

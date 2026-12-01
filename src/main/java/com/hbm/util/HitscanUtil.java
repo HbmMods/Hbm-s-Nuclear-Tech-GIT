@@ -50,7 +50,7 @@ public class HitscanUtil {
 	 * @param collisions the collision handler, STANDARD_COLLISION imitates vanilla handling
 	 * @return a MovingObjectPosition defining the block hit if there is one, null if returnLastMOP is false, the last checked position with a MISS type if returnLastMOP is true, and always null if one of the vector positions is NaN
 	 */
-	public MovingObjectPosition hitscanBlocks(World world, Vec3 start, Vec3 end, int iterations, boolean collideFluids, boolean requiresBoundingBox, boolean returnLastMOP, CollisionHandler collisions) {
+	public static MovingObjectPosition hitscanBlocks(World world, Vec3 start, Vec3 end, int iterations, boolean collideFluids, boolean requiresBoundingBox, boolean returnLastMOP, CollisionHandler collisions) {
 		if(Double.isNaN(start.xCoord) || Double.isNaN(start.yCoord) || Double.isNaN(start.zCoord)) return null;
 		if(Double.isNaN(end.xCoord) || Double.isNaN(end.yCoord) || Double.isNaN(end.zCoord)) return null;
 				
@@ -288,7 +288,7 @@ public class HitscanUtil {
 			// all fences with a 0.25x0.25 post
 			if(block == Blocks.fence ||
 					block == Blocks.nether_brick_fence ||
-					block == ModBlocks.fence_metal) return collisionRayTrace(world, x, y, z, block, start, end, 0.375, 0, 0.375, 0.625, 1, 0.625);
+					block == ModBlocks.fence_metal) return collisionRayTrace(world, x, y, z, block, start, end, 0.375, 0.625, 0, 1, 0.375, 0.625);
 			
 			return block.collisionRayTrace(world, x, y, z, start, end);
 		}

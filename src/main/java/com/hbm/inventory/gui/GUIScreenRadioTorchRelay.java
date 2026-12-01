@@ -73,6 +73,9 @@ public class GUIScreenRadioTorchRelay extends GuiScreen {
 		String name = I18nUtil.resolveKey("container.rttyRelay");
 		this.fontRendererObj.drawString(name, this.guiLeft + this.xSize / 2 - this.fontRendererObj.getStringWidth(name) / 2, this.guiTop + 6, 4210752);
 
+		if(guiLeft + 137 <= x && guiLeft + 137 + 18 > x && guiTop + 17 < y && guiTop + 17 + 18 >= y) {
+			func_146283_a(Arrays.asList(new String[] { rtty.concat ? "Concatenate" : "Calculate" }), x, y);
+		}
 		if(guiLeft + 173 <= x && guiLeft + 173 + 18 > x && guiTop + 17 < y && guiTop + 17 + 18 >= y) {
 			func_146283_a(Arrays.asList(new String[] { rtty.polling ? "Polling" : "State Change" }), x, y);
 		}
@@ -85,8 +88,9 @@ public class GUIScreenRadioTorchRelay extends GuiScreen {
 		GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
 		Minecraft.getMinecraft().getTextureManager().bindTexture(texture);
 		drawTexturedModalRect(guiLeft, guiTop, 0, 0, xSize, ySize);
-		
+
 		if(rtty.polling) drawTexturedModalRect(guiLeft + 173, guiTop + 17, 0, 78, 18, 18);
+		if(rtty.concat) drawTexturedModalRect(guiLeft + 137, guiTop + 17, 18, 78, 18, 18);
 
 		frequency.drawTextBox();
 		expression.drawTextBox();
@@ -98,6 +102,13 @@ public class GUIScreenRadioTorchRelay extends GuiScreen {
 
 		frequency.mouseClicked(x, y, i);
 		expression.mouseClicked(x, y, i);
+		
+		if(guiLeft + 137 <= x && guiLeft + 137 + 18 > x && guiTop + 17 < y && guiTop + 17 + 18 >= y) {
+			mc.getSoundHandler().playSound(PositionedSoundRecord.func_147674_a(new ResourceLocation("gui.button.press"), 1.0F));
+			NBTTagCompound data = new NBTTagCompound();
+			data.setBoolean("m", !rtty.concat);
+			PacketDispatcher.wrapper.sendToServer(new NBTControlPacket(data, rtty.xCoord, rtty.yCoord, rtty.zCoord));
+		}
 		
 		if(guiLeft + 173 <= x && guiLeft + 173 + 18 > x && guiTop + 17 < y && guiTop + 17 + 18 >= y) {
 			mc.getSoundHandler().playSound(PositionedSoundRecord.func_147674_a(new ResourceLocation("gui.button.press"), 1.0F));

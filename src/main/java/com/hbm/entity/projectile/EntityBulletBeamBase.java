@@ -7,6 +7,7 @@ import com.hbm.blocks.generic.BlockRedBrick;
 import com.hbm.handler.threading.PacketThreading;
 import com.hbm.items.weapon.sedna.BulletConfig;
 import com.hbm.packet.toclient.AuxParticlePacketNT;
+import com.hbm.util.HitscanUtil;
 
 import cpw.mods.fml.common.network.NetworkRegistry.TargetPoint;
 import cpw.mods.fml.common.registry.IEntityAdditionalSpawnData;
@@ -145,7 +146,7 @@ public class EntityBulletBeamBase extends Entity implements IEntityAdditionalSpa
 		Vec3 pos = Vec3.createVectorHelper(this.posX, this.posY, this.posZ);
 		Vec3 nextPos = Vec3.createVectorHelper(this.posX + this.headingX, this.posY + this.headingY, this.posZ + this.headingZ);
 		MovingObjectPosition mop = null;
-		if(!this.isSpectral()) mop = this.worldObj.func_147447_a(pos, nextPos, false, true, false);
+		if(!this.isSpectral()) mop = HitscanUtil.hitscanBlocks(worldObj, pos, nextPos, 300, false, true, false, HitscanUtil.BULLET_COLLISION);
 		pos = Vec3.createVectorHelper(this.posX, this.posY, this.posZ);
 		nextPos = Vec3.createVectorHelper(this.posX + this.headingX, this.posY + this.headingY, this.posZ + this.headingZ);
 

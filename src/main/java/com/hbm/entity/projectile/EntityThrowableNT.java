@@ -174,7 +174,7 @@ public abstract class EntityThrowableNT extends Entity implements IProjectile {
 			Vec3 pos = Vec3.createVectorHelper(this.posX, this.posY, this.posZ);
 			Vec3 nextPos = Vec3.createVectorHelper(this.posX + this.motionX * motionMult(), this.posY + this.motionY * motionMult(), this.posZ + this.motionZ * motionMult());
 			MovingObjectPosition mop = null;
-			if(!this.isSpectral()) mop = this.worldObj.func_147447_a(pos, nextPos, false, true, false);
+			if(!this.isSpectral()) mop = doHitscan(pos, nextPos);
 			pos = Vec3.createVectorHelper(this.posX, this.posY, this.posZ);
 			nextPos = Vec3.createVectorHelper(this.posX + this.motionX * motionMult(), this.posY + this.motionY * motionMult(), this.posZ + this.motionZ * motionMult());
 	
@@ -271,6 +271,10 @@ public abstract class EntityThrowableNT extends Entity implements IProjectile {
 			this.motionY -= gravity;
 			this.setPosition(this.posX, this.posY, this.posZ);
 		}
+	}
+	
+	public MovingObjectPosition doHitscan(Vec3 pos, Vec3 nextPos) {
+		return this.worldObj.func_147447_a(pos, nextPos, false, true, false);
 	}
 	
 	public boolean fullBlockCollisions() {
