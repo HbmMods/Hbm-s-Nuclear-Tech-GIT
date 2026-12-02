@@ -221,8 +221,7 @@ public class TileEntityReactorZirnox extends TileEntityMachineBase implements IC
 			}
 			this.output = 0;
 			
-			carbonDioxide.loadTank(24, 26, slots);
-			water.loadTank(25, 27, slots);
+			carbonDioxide.loadTank(24, 25, slots);
 
 			if(isOn) {
 				for(int i = 0; i < 24; i++) {
