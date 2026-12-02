@@ -62,7 +62,9 @@ public class RenderBlockMultipass implements ISimpleBlockRenderingHandler {
 			renderer.renderFaceXPos(block, 0.0D, 0.0D, 0.0D, renderer.getBlockIconFromSideAndMetadata(block, 5, metadata));
 			tessellator.draw();
 		}
-		
+
+		this.currentPass = 0;
+
 		/** terrible hack to make this shit work */
 		/*if(block == ModBlocks.ore_random) {
 
