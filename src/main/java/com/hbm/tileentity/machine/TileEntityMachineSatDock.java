@@ -48,7 +48,12 @@ public class TileEntityMachineSatDock extends TileEntityMachineBase implements I
 	}
 
 	@Override public int[] getAccessibleSlotsFromSide(int p_94128_1_) { return access; }
-	@Override public boolean isItemValidForSlot(int i, ItemStack itemStack) { return i == 15; }
+
+	@Override public boolean isItemValidForSlot(int i, ItemStack itemStack) {
+		if(i == 15 && itemStack.getItem() == ModItems.sat_chip) return true;
+		return false;
+	}
+	
 	@Override public boolean canInsertItem(int i, ItemStack itemStack, int j) { return this.isItemValidForSlot(i, itemStack); }
 	@Override public boolean canExtractItem(int i, ItemStack itemStack, int j) { return true; }
 
