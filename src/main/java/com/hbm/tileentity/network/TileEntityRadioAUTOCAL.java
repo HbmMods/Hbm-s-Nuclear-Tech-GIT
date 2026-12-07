@@ -13,6 +13,7 @@ import com.hbm.tileentity.IGUIProvider;
 import com.hbm.tileentity.TileEntityTickingBase;
 import com.hbm.util.BufferUtil;
 
+import api.hbm.redstoneoverradio.IRORInteractive;
 import cpw.mods.fml.common.Optional;
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
@@ -30,11 +31,12 @@ import net.minecraft.util.AxisAlignedBB;
 import net.minecraft.world.World;
 
 @Optional.InterfaceList({@Optional.Interface(iface = "li.cil.oc.api.network.SimpleComponent", modid = "OpenComputers")})
-public class TileEntityRadioAUTOCAL extends TileEntityTickingBase implements IControlReceiver, IGUIProvider, SimpleComponent, CompatHandler.OCComponent {
+public class TileEntityRadioAUTOCAL extends TileEntityTickingBase implements IControlReceiver, IGUIProvider, SimpleComponent, CompatHandler.OCComponent, IRORInteractive {
 
 	public boolean isOn = false;
 	public boolean ignoreError = false;
 	public boolean autoReboot = false;
+	public boolean suspended = false;
 
 	public String[] script = new String[0];
 	public IParse msesv1ext = new ParseMSES1Ext1();
@@ -57,8 +59,10 @@ public class TileEntityRadioAUTOCAL extends TileEntityTickingBase implements ICo
 			if(!this.isOn && this.autoReboot) {
 				this.isOn = true;
 			}
+			
+			if(!this.isOn) this.suspended = false;
 
-			if(this.isOn) {
+			if(this.isOn && !this.suspended) {
 
 				int emergencyBrake = 100;
 				for(int i = 0; i < this.ctx.clockSpeed && emergencyBrake > 0; i++) {
@@ -117,12 +121,18 @@ public class TileEntityRadioAUTOCAL extends TileEntityTickingBase implements ICo
 		this.pushMsg(reason);
 	}
 
+	public void suspend(String reason) {
+		this.suspended = true;
+		this.pushMsg(reason);
+	}
+
 	@Override
 	public void serialize(ByteBuf buf) {
 		super.serialize(buf);
 		buf.writeBoolean(isOn);
 		buf.writeBoolean(ignoreError);
 		buf.writeBoolean(autoReboot);
+		buf.writeBoolean(suspended);
 		for(int i = 0; i < history.length; i++) BufferUtil.writeString(buf, this.history[i]);
 	}
 
@@ -132,6 +142,7 @@ public class TileEntityRadioAUTOCAL extends TileEntityTickingBase implements ICo
 		this.isOn = buf.readBoolean();
 		this.ignoreError = buf.readBoolean();
 		this.autoReboot = buf.readBoolean();
+		this.suspended = buf.readBoolean();
 		for(int i = 0; i < history.length; i++) this.history[i] = BufferUtil.readString(buf);
 	}
 
@@ -160,6 +171,7 @@ public class TileEntityRadioAUTOCAL extends TileEntityTickingBase implements ICo
 		nbt.setBoolean("isOn", isOn);
 		nbt.setBoolean("ignoreError", ignoreError);
 		nbt.setBoolean("autoReboot", autoReboot);
+		nbt.setBoolean("suspended", suspended);
 
 		NBTTagList lineList = new NBTTagList();
 		for(String line : this.script) {
@@ -181,7 +193,8 @@ public class TileEntityRadioAUTOCAL extends TileEntityTickingBase implements ICo
 	@Override
 	public void receiveControl(EntityPlayer player, NBTTagCompound data) {
 		if(data.hasKey("on")) {
-			if(this.isOn) stop("User requested shutdown");
+			if(this.suspended) this.suspended = false;
+			else if(this.isOn) stop("User requested shutdown");
 			else this.isOn = true;
 		}
 		if(data.hasKey("ignore")) this.ignoreError = !this.ignoreError;
@@ -308,5 +321,34 @@ public class TileEntityRadioAUTOCAL extends TileEntityTickingBase implements ICo
 		int index = args.checkInteger(0);
 		if (index >= 0 && index < history.length) return new Object[] { history[index] };
 		else return new Object[] {};
+	}
+
+	@Override
+	public String[] getFunctionInfo() {
+		return new String[] {
+				PREFIX_FUNCTION + "enable",
+				PREFIX_FUNCTION + "disable",
+				PREFIX_FUNCTION + "suspend",
+				PREFIX_FUNCTION + "resume",
+			};
+	}
+
+	@Override
+	public String runRORFunction(String name, String[] params) {
+
+		if(name.equals(PREFIX_FUNCTION + "enable") && !this.isOn) {
+			this.isOn = true;
+		}
+		if(name.equals(PREFIX_FUNCTION + "disable") && this.isOn) {
+			stop("RoR requested shutdown");
+		}
+		if(name.equals(PREFIX_FUNCTION + "suspend") && !this.suspended) {
+			suspend("Suspended");
+		}
+		if(name.equals(PREFIX_FUNCTION + "resume") && this.suspended) {
+			this.suspended = false;
+		}
+		markChanged();
+		return null;
 	}
 }

@@ -1,14 +1,15 @@
 ## Changed
-* The RoR calculation relay now has a concatenate mode
-  * The concatenate mode only does variable substitution, meaning text can be composed from RoR signals
-* The satellite QMAW page now mentions the `getpositiondata` command
-* Mass storage units set to continuous output mode now display their fill state in red instead of green, making the change visible even outside of the GUI
-* Guns can now shoot through fences and grates
-  * Fence posts can still be collided with
-  * Only works with vanilla and NTM fences
+* Disperser clouds of hot fluids now last one second instead of four, and the damage tick interval has been decreased
+* The AUTOCAL's hardware can now be controlled via an RoR controller
+  * `enable` and `disable` can toggle the unit remotely
+  * `suspend` and `resume` can temporarily pause the script evaluation without shutting the unit down
+  * When an AUTOCAL unit is suspended, the log switches from green to orange
+  * A suspended AUTOCAL unit can be resumed manually by clicking the on button
+* All RoR receivers can now be pinged by sending `ping` on a frequency that is being listened to
+  * The receiver will send `pong` in return on the same frequency
+  * This feature can be toggled with the `ROR_ALLOW_PING` server config
+* Updated the ZIRNOX GUI
 
 ## Fixed
-* Fixed RoR calculation relay crashing when invalid statements are used
-* RBMK control rod insertion display now rounds the numbers instead of truncating them, fixing some values being off by one due to floating point inaccuracy
-* Fixed duplicate plate recipes in the anvil
-* Fixed FEL sound loop not having a keepalive time set and persisting after the FEL has been destroyed
+* Fixed chicago pile QMAW
+* Fixed primary tracking radars being able to run without power

@@ -53,7 +53,7 @@ public class EntityDisperserCanister extends EntityGrenadeBase {
 			mist.setType(getFluid());
 			mist.setPosition(posX, posY, posZ);
 			mist.setArea(10, 5);
-			mist.setDuration(80);
+			mist.setDuration(mist.getType().temperature >= 100 ? 20 : 80);
 			worldObj.spawnEntityInWorld(mist);
 			this.setDead();
 		}

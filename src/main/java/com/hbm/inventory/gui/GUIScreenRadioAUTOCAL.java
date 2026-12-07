@@ -156,11 +156,13 @@ public class GUIScreenRadioAUTOCAL extends GuiScreen {
 	}
 
 	private void drawGuiContainerForegroundLayer(int x, int y) {
+		
+		int textColor = autocal.suspended ? 0xff8000 : 0x00ff00;
 
 		for(int i = 0; i < autocal.history.length; i++) {
 			String line = autocal.history[i];
 			if(line == null || line.isEmpty()) continue;
-			this.fontRendererObj.drawString(line, guiLeft + 7, guiTop + 73 + i * 10, 0x00ff00);
+			this.fontRendererObj.drawString(line, guiLeft + 7, guiTop + 73 + i * 10, textColor);
 		}
 
 		if(checkClick(x, y, 8, 36, 18, 18)) this.func_146283_a(Arrays.asList(new String[] {EnumChatFormatting.RED + "ON/OFF"}), x, y);

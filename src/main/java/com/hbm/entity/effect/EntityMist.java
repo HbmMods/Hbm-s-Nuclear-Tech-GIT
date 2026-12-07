@@ -130,7 +130,7 @@ public class EntityMist extends Entity {
 		FluidType type = this.getType();
 		EntityLivingBase living = e instanceof EntityLivingBase ? (EntityLivingBase) e : null;
 		
-		if(type.temperature >= 100) {
+		if(type.temperature >= 100 && this.ticksExisted % 5 == 0) {
 			EntityDamageUtil.attackEntityFromIgnoreIFrame(e, new DamageSource(ModDamageSource.s_boil), 0.2F + (type.temperature - 100) * 0.02F);
 			
 			if(type.temperature >= 500) {

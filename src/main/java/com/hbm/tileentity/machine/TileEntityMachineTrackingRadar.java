@@ -157,6 +157,7 @@ public class TileEntityMachineTrackingRadar extends TileEntityMachineBase implem
 	}
 	
 	public double getProcessingSpeed() {
+		if(!this.wasActive) return 0D;
 		if(lastSecondaryTimer <= 0 || lastTertiaryTimer <= 0) return 0D;
 		if(lastSecondary == null || lastTertiary == null) return 0D;
 

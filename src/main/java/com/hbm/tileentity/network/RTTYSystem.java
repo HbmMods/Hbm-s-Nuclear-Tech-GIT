@@ -6,6 +6,7 @@ import java.util.concurrent.ConcurrentHashMap;
 
 import org.apache.commons.lang3.math.NumberUtils;
 
+import com.hbm.config.ServerConfig;
 import com.hbm.interfaces.NotableComments;
 import com.hbm.util.NoteBuilder;
 import com.hbm.util.NoteBuilder.Instrument;
@@ -45,6 +46,13 @@ public class RTTYSystem {
 	/** Returns the RTTY channel with that name, or null */
 	public static RTTYChannel listen(World world, String channelName) {
 		RTTYChannel channel = broadcast.get(new Pair(world, channelName));
+		
+		if(channel != null && channel.timeStamp >= world.getTotalWorldTime() - 1 && ServerConfig.ROR_ALLOW_PING.get()) {
+			if("ping".equalsIgnoreCase(channel.signal.toString())) {
+				broadcast(world, channelName, "pong");
+			}
+		}
+		
 		return channel;
 	}
 	
