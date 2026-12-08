@@ -5,6 +5,7 @@ import com.hbm.handler.ArmorModHandler;
 import com.hbm.handler.HbmKeybinds.EnumKeybind;
 import com.hbm.items.armor.ItemModShield;
 import com.hbm.items.armor.jetpack.JetpackModular;
+import com.hbm.items.armor.jetpack.JetpackModular.JetpackMode;
 import com.hbm.main.MainRegistry;
 import com.hbm.packet.PacketDispatcher;
 import com.hbm.packet.toclient.PlayerInformPacket;
@@ -63,6 +64,18 @@ public class HbmPlayerProps implements IExtendedEntityProperties {
 	
 	/** Pulling the pin on a grenade - it's a player prop instead of an NBT trait */
 	public int grenadeDeployment;
+	
+	/** Wings on a modular jetpack, no need to save that */
+	public double wingExtension;
+	public double prevWingExtension;
+	/** Whether jetpack tilting should be active */
+	public boolean wasFlying = false;
+	/** Previous x/y/z motion */
+	public double prevVelocity = 0D;
+	/** Whether jetpack engine was running */
+	public boolean jetpackPowered = false;
+	/** What tilting mode should be used */
+	public JetpackMode lastJetpackMode = null;
 	
 	/** Maskman timer */
 	public int maskManTimer = 0;

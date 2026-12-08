@@ -44,6 +44,7 @@ public class RenderFluidBarrel extends TileEntitySpecialRenderer {
 
 				if(te.getBlockType() == ModBlocks.barrel_plastic) bindTexture(ResourceManager.barrel_plastic_tex);
 				else if(te.getBlockType() == ModBlocks.barrel_steel) bindTexture(ResourceManager.barrel_steel_tex);
+				else if(te.getBlockType() == ModBlocks.barrel_corroded) bindTexture(ResourceManager.barrel_steel_tex);
 				else if(te.getBlockType() == ModBlocks.barrel_tcalloy) bindTexture(ResourceManager.barrel_tcalloy_tex);
 				else if(te.getBlockType() == ModBlocks.barrel_antimatter) bindTexture(ResourceManager.barrel_antimatter_tex);
 

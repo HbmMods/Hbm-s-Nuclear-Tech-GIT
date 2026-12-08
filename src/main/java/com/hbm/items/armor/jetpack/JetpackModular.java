@@ -8,8 +8,7 @@ import com.hbm.extprop.HbmPlayerProps;
 import com.hbm.handler.ArmorModHandler;
 import com.hbm.inventory.fluid.FluidType;
 import com.hbm.items.armor.ItemArmorMod;
-import com.hbm.items.armor.JetpackPart;
-import com.hbm.items.armor.JetpackPart.EnumJetpackPart;
+import com.hbm.items.armor.jetpack.JetpackPart.EnumJetpackPart;
 import com.hbm.main.MainRegistry;
 import com.hbm.packet.PacketDispatcher;
 import com.hbm.packet.toclient.PlayerInformPacket;
@@ -18,6 +17,7 @@ import com.hbm.render.model.ModelJetpackModular;
 import com.hbm.render.tileentity.IItemRendererProvider;
 import com.hbm.util.ArmorUtil;
 import com.hbm.util.EnumUtil;
+import com.hbm.util.Vec3NT;
 
 import api.hbm.fluidmk2.IFillableItem;
 import cpw.mods.fml.relauncher.Side;
@@ -59,16 +59,37 @@ public class JetpackModular extends ItemArmorMod implements IItemRendererProvide
 	public void onArmorTick(World world, EntityPlayer player, ItemStack stack) {
 		if(player.ridingEntity != null) return;
 		HbmPlayerProps props = HbmPlayerProps.getData(player);
-		if(!props.enableBackpack) return;
+		props.prevVelocity = new Vec3NT(player.motionX, player.motionY, player.motionZ).lengthVector();
+		props.wasFlying = false;
+		props.jetpackPowered = false;
+		this.setFuel(stack, 1000);
 		
 		ArmorUtil.resetFlightTime(player);
 		
 		JetpackMode mode = this.getMode(stack);
+		props.lastJetpackMode = mode;
+		props.prevWingExtension = props.wingExtension;
+		double speed = 0.2D;
+		
+		if(mode == JetpackMode.GLIDE || mode == JetpackMode.POWERED_GLIDER) {
+			props.wingExtension += speed;
+			if(props.wingExtension > 1) props.wingExtension = 1D;
+		} else {
+			props.wingExtension -= speed;
+			if(props.wingExtension < 0) props.wingExtension = 0D;
+		}
+		
+		if(!props.enableBackpack) return;
+		
 		EnumJetpackPart tank =  this.getInstalledTank(stack);
 		EnumJetpackPart thruster = this.getInstalledThruster(stack);
 		
 		boolean hasFuel = this.getFuel(stack) > 0;
 		boolean useUpFuel = mode.flightModel.handleFlight(world, player, stack, hasFuel, props.isJetpackActive(), thruster != null ? thruster.velocity : 0, tank != null ? tank.velocity : 0);
+
+		if(mode == JetpackMode.GLIDE) useUpFuel = false;
+		
+		props.jetpackPowered = hasFuel && useUpFuel;
 		
 		if(useUpFuel && hasFuel) {
 			this.setFuel(stack, this.getFuel(stack) - 1);
@@ -144,7 +165,7 @@ public class JetpackModular extends ItemArmorMod implements IItemRendererProvide
 			public void renderInventory() { GL11.glScaled(1.125, 1.125, 1.125); GL11.glTranslated(3, -13, 0); }
 			public void renderNonInv() { GL11.glTranslated(0, -6, 1); GL11.glScaled(0.375, 0.375, 0.375);  }
 			public void renderCommonWithStack(ItemStack stack) {
-				ModelJetpackModular.INSTANCE.renderFromItem(stack, true, 1F);
+				ModelJetpackModular.INSTANCE.renderFromItem(stack, true, 1F, 0D, 0F, false);
 			}};
 	}
 	

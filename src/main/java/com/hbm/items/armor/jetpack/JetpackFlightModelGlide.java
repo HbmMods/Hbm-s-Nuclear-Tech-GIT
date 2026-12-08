@@ -13,4 +13,9 @@ public class JetpackFlightModelGlide extends JetpackFlightModelBase {
 		this.wingedGlide(player);
 		return false;
 	}
+	
+	@Override
+	public void handleRotationRendering(EntityPlayer player) {
+		this.wingedGlideRendering(player);
+	}
 }

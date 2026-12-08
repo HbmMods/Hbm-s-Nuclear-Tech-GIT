@@ -280,6 +280,7 @@ public class TileEntityRBMKTerminal extends TileEntityLoadedBase implements IGUI
 		
 		if(name.startsWith(PREFIX_FUNCTION + "set")) {
 			int line = IRORInteractive.parseInt(name.substring(PREFIX_FUNCTION.length() + 3), 1, 17) - 1;
+			System.out.println("" + line);
 			this.history[line] = allParams;
 			this.markChanged();
 			return null;

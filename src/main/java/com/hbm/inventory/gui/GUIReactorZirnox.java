@@ -69,7 +69,7 @@ public class GUIReactorZirnox extends GuiInfoContainer {
 			control.setBoolean("control", true);
 
 			PacketDispatcher.wrapper.sendToServer(new NBTControlPacket(control, zirnox.xCoord, zirnox.yCoord, zirnox.zCoord));
-			mc.getSoundHandler().playSound(PositionedSoundRecord.func_147674_a(new ResourceLocation("hbm:block.rbmk_az5_cover"), 0.5F));
+			mc.getSoundHandler().playSound(PositionedSoundRecord.func_147674_a(new ResourceLocation("hbm:block.rbmk_az5_cover"), zirnox.isOn ? 0.75F : 1F));
 		}
 
 		if(guiLeft + 189 <= x && guiLeft + 189 + 36 > x && guiTop + 103 < y && guiTop + 103 + 36 >= y) {
@@ -82,8 +82,6 @@ public class GUIReactorZirnox extends GuiInfoContainer {
 
 	@Override
 	protected void drawGuiContainerForegroundLayer(int i, int j) {
-		String name = this.zirnox.hasCustomInventoryName() ? this.zirnox.getInventoryName() : I18n.format(this.zirnox.getInventoryName());
-
 		this.fontRendererObj.drawString(I18n.format("container.inventory"), 35, this.ySize - 96 + 2, 4210752);
 	}
 
