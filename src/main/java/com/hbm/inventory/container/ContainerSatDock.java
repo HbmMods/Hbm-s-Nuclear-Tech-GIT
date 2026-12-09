@@ -58,20 +58,26 @@ public class ContainerSatDock extends Container {
 	}
 	
 	@Override
-    public ItemStack transferStackInSlot(EntityPlayer player, int par2) {
+	public ItemStack transferStackInSlot(EntityPlayer player, int par2) {
 		ItemStack var3 = null;
 		Slot var4 = (Slot) this.inventorySlots.get(par2);
-		
+
 		if (var4 != null && var4.getHasStack()) {
 			ItemStack var5 = var4.getStack();
 			var3 = var5.copy();
 			
-            if (par2 <= 15) {
+			if (par2 <= 15) {
 				if (!this.mergeItemStack(var5, 16, this.inventorySlots.size(), true)) {
 					return null;
 				}
-			} else if (!this.mergeItemStack(var5, 0, 15, false)) {
-				return null;
+			} else {
+				if (var5.getItem() instanceof ItemSatChip) {
+					if (!this.mergeItemStack(var5, 15, 16, false)) {
+						return null;
+					}
+			} else {
+					return null;
+				}
 			}
 			
 			if (var5.stackSize == 0) {
@@ -82,7 +88,7 @@ public class ContainerSatDock extends Container {
 		}
 		
 		return var3;
-    }
+	}
 
 	@Override
 	public boolean canInteractWith(EntityPlayer player) {
