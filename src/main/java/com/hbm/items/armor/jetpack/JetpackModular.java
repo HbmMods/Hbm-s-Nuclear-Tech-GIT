@@ -62,7 +62,6 @@ public class JetpackModular extends ItemArmorMod implements IItemRendererProvide
 		props.prevVelocity = new Vec3NT(player.motionX, player.motionY, player.motionZ).lengthVector();
 		props.wasFlying = false;
 		props.jetpackPowered = false;
-		this.setFuel(stack, 1000);
 		
 		ArmorUtil.resetFlightTime(player);
 		
@@ -84,7 +83,7 @@ public class JetpackModular extends ItemArmorMod implements IItemRendererProvide
 		EnumJetpackPart tank =  this.getInstalledTank(stack);
 		EnumJetpackPart thruster = this.getInstalledThruster(stack);
 		
-		boolean hasFuel = this.getFuel(stack) > 0;
+		boolean hasFuel = hasFuel(stack);
 		boolean useUpFuel = mode.flightModel.handleFlight(world, player, stack, hasFuel, props.isJetpackActive(), thruster != null ? thruster.velocity : 0, tank != null ? tank.velocity : 0);
 
 		if(mode == JetpackMode.GLIDE) useUpFuel = false;
@@ -169,23 +168,30 @@ public class JetpackModular extends ItemArmorMod implements IItemRendererProvide
 			}};
 	}
 	
-	/** Returns true if there's a thruster and a tank installed and there is some fuel left */
-	public static boolean hasThrust(ItemStack stack) {
-		if(getInstalledTank(stack) == null) return false;
-		if(getInstalledThruster(stack) == null) return false;
-		return getFuel(stack) > 0;
+	/** Fuel in µB */
+	public static int getFuelConsumption(ItemStack stack) {
+		EnumJetpackPart thruster = getInstalledThruster(stack);
+		if(thruster == null) return 0;
+		return (int) Math.ceil(1_000 * thruster.fuelUsageMult);
 	}
 	
+	public static boolean hasFuel(ItemStack stack) {
+		return getFuel(stack) >= getFuelConsumption(stack);
+	}
+
+	/** Fuel in µB */
 	public static int getFuel(ItemStack stack) {
 		if(!stack.hasTagCompound()) return 0;
 		return stack.stackTagCompound.getInteger(KEY_FUEL);
 	}
-	
+
+	/** Fuel in µB */
 	public static void setFuel(ItemStack stack, int fuel) {
 		if(!stack.hasTagCompound()) stack.stackTagCompound = new NBTTagCompound();
 		stack.stackTagCompound.setInteger(KEY_FUEL, fuel);
 	}
 	
+	/** Fuel in µB, should always be divisible by 1,000 to produce nice mB conversion numbers */
 	public static int getMaxFuel(ItemStack stack) {
 		EnumJetpackPart tank = getInstalledTank(stack);
 		if(tank == null) return 0;
@@ -199,15 +205,16 @@ public class JetpackModular extends ItemArmorMod implements IItemRendererProvide
 	}
 
 	@Override
-	public int tryFill(FluidType type, int amount, ItemStack stack) {
-		if(!acceptsFluid(type, stack)) return amount;
+	public int tryFill(FluidType type, int mb, ItemStack stack) {
+		if(!acceptsFluid(type, stack)) return mb;
 		
-		int fill = this.getFuel(stack);
-		int req = getMaxFuel(stack) - fill;
-		int toFill = Math.min(amount, req);
-		this.setFuel(stack, fill + toFill);
+		// loaded fuel in mB, rounded up
+		int fillMB = (int) Math.ceil(this.getFuel(stack) / 1000D);
+		int req = (getMaxFuel(stack) / 1000) - fillMB;
+		int toFill = Math.min(mb, req);
+		this.setFuel(stack, this.getFuel(stack) + toFill * 1000 /* convert mB to µB */); 
 		
-		return amount - toFill;
+		return mb - toFill;
 	}
 
 	@Override public boolean providesFluid(FluidType type, ItemStack stack) { return false; }
@@ -219,7 +226,7 @@ public class JetpackModular extends ItemArmorMod implements IItemRendererProvide
 	public void addInformation(ItemStack stack, EntityPlayer player, List list, boolean bool) {
 		EnumJetpackPart tank = getInstalledTank(stack);
 		if(tank != null) {
-			list.add(EnumChatFormatting.AQUA + tank.tankType.getLocalizedName() + ": " + this.getFuel(stack) + "mB / " + this.getMaxFuel(stack) + "mB");
+			list.add(EnumChatFormatting.AQUA + tank.tankType.getLocalizedName() + ": " + (int) Math.ceil(this.getFuel(stack) / 1000D) + "mB / " + this.getMaxFuel(stack) / 1000 + "mB");
 			list.add("");
 		}
 		super.addInformation(stack, player, list, bool);

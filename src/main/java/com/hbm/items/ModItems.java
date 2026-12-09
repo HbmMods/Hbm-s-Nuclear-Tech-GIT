@@ -1710,6 +1710,7 @@ public class ModItems {
 
 	public static Item jetpack_modular;
 	public static Item jetpack_part;
+	
 	public static Item jetpack_boost;
 	public static Item jetpack_break;
 	public static Item jetpack_fly;

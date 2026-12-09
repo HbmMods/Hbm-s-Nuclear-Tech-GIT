@@ -24,19 +24,21 @@ public class Identity {
 		if(idFile.exists() && idFile.isFile()) {
 			try {
 				String line = Files.readFirstLine(idFile, StandardCharsets.US_ASCII);
-				value = MathHelper.clamp_int(Integer.parseInt(line), MIN, MAX);
+				value = Integer.parseInt(line);
 			} catch(Throwable e) { }
 		}
 		
 		if(value == -1) {
 			try {
 				PrintWriter printer = new PrintWriter(idFile, StandardCharsets.US_ASCII.name());
-				int newValue = new Random().nextInt(MAX + 1);
-				printer.write(value + "");
+				int newValue = MIN + new Random().nextInt((MAX - MIN) + 1);
+				printer.write(newValue + "");
 				printer.close();
 				value = newValue;
 			} catch(Throwable e) { }
 		}
+		
+		value = MathHelper.clamp_int(value, MIN, MAX);
 
 		if(value == -1) value = FALLBACK;
 	}

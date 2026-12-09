@@ -1,5 +1,7 @@
 package com.hbm.items.armor.jetpack;
 
+import java.util.List;
+
 import org.lwjgl.opengl.GL11;
 
 import com.hbm.handler.ArmorModHandler;
@@ -11,12 +13,14 @@ import com.hbm.main.ResourceManager;
 import com.hbm.render.item.ItemRenderBase;
 import com.hbm.render.tileentity.IItemRendererProvider;
 import com.hbm.util.EnumUtil;
+import com.hbm.util.i18n.I18nUtil;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.texture.TextureManager;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.util.EnumChatFormatting;
 import net.minecraft.world.World;
 import net.minecraftforge.client.IItemRenderer;
 
@@ -27,22 +31,29 @@ public class JetpackPart extends ItemEnumMulti implements IItemRendererProvider 
 	}
 
 	public static enum EnumJetpackPart {
-		TANK_COALGAS(Fluids.COALGAS, 1_000, 0.75F),
-		TANK_KEROSENE(Fluids.KEROSENE, 2_000, 1F),
-		TANK_JETFUEL(Fluids.KEROSENE_REFORM, 4000, 1.25F),
-		EXTENSION_TANKS(6_000),
-		THRUSTERS(0.1),
-		THRUSTER_LARGE(0.3),
+		TANK_COALGAS(Fluids.COALGAS, 2_000_000, 0.75F),
+		TANK_KEROSENE(Fluids.KEROSENE, 4_000_000, 1F),
+		TANK_JETFUEL(Fluids.KEROSENE_REFORM, 8_000_000, 1.25F),
+		EXTENSION_TANKS(12_000_000),
+		THRUSTERS(0.1, 1D),
+		THRUSTER_LARGE(0.3, 5D),
 		STABILIZER,
 		WINGS;
+		// TODO: wings with machine guns on them
 		
 		public FluidType tankType;
+		/** In µB */
 		public int tankSize;
 		public double velocity;
+		public double fuelUsageMult = 1D;
 		
 		private EnumJetpackPart() { }
 		private EnumJetpackPart(int tankSize) { this(null, tankSize, 0F); }
-		private EnumJetpackPart(double velocity) { this.velocity = velocity; }
+		
+		private EnumJetpackPart(double velocity, double fuelUsageMult) {
+			this.velocity = velocity;
+			this.fuelUsageMult = fuelUsageMult;
+		}
 
 		private EnumJetpackPart(FluidType tankType, int tankSize, double velocity) {
 			this.tankType = tankType;
@@ -130,6 +141,14 @@ public class JetpackPart extends ItemEnumMulti implements IItemRendererProvider 
 		}
 		
 		return null;
+	}
+	
+	@Override
+	public void addInformation(ItemStack stack, EntityPlayer player, List list, boolean bool) {
+
+		for(String loc : I18nUtil.autoBreak(Minecraft.getMinecraft().fontRenderer, I18nUtil.resolveKey(this.getUnlocalizedName(stack) + ".desc"), I18nUtil.STANDARD_AUTOBREAK)) {
+			list.add(EnumChatFormatting.YELLOW + loc);
+		}
 	}
 
 	@Override

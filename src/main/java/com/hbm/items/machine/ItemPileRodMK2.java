@@ -76,7 +76,7 @@ public class ItemPileRodMK2 extends ItemEnumMulti {
 			if(depletion > 0) list.add("Depletion: " + (int) Math.round(depletion) + "%");
 		}
 
-		for(String loc : I18nUtil.autoBreak(Minecraft.getMinecraft().fontRenderer, I18nUtil.resolveKey(this.getUnlocalizedName(stack) + ".desc"), 225)) {
+		for(String loc : I18nUtil.autoBreak(Minecraft.getMinecraft().fontRenderer, I18nUtil.resolveKey(this.getUnlocalizedName(stack) + ".desc"), I18nUtil.STANDARD_AUTOBREAK)) {
 			list.add(EnumChatFormatting.YELLOW + loc);
 		}
 	}

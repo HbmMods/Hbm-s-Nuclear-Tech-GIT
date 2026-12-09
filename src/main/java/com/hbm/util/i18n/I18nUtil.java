@@ -6,6 +6,8 @@ import com.hbm.main.MainRegistry;
 
 public class I18nUtil {
 	
+	public static final int STANDARD_AUTOBREAK = 225;
+	
 
 	/**
 	 * Simple wrapper for I18n, for consistency

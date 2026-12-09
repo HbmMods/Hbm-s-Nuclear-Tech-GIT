@@ -7,6 +7,7 @@ import com.hbm.inventory.fluid.Fluids;
 
 import static com.hbm.inventory.OreDictManager.*;
 import com.hbm.items.ModItems;
+import com.hbm.items.armor.jetpack.JetpackPart.EnumJetpackPart;
 import com.hbm.items.machine.ItemCircuit.EnumCircuitType;
 import com.hbm.items.special.ItemSingularity.EnumSingularityType;
 import com.hbm.main.CraftingManager;
@@ -120,6 +121,17 @@ public class ArmorRecipes {
 		CraftingManager.addRecipeAuto(new ItemStack(ModItems.jetpack_vector, 1), new Object[] { "TCT", "MJM", "B B", 'C', DictFrame.fromOne(ModItems.circuit, EnumCircuitType.ADVANCED), 'T', ModItems.tank_steel, 'J', ModItems.jetpack_break, 'M', ModItems.motor, 'B', DURA.bolt() });
 		CraftingManager.addRecipeAuto(new ItemStack(ModItems.jetpack_boost, 1), new Object[] { "PCP", "DJD", "PAP", 'C', DictFrame.fromOne(ModItems.circuit, EnumCircuitType.ADVANCED), 'P', BIGMT.plate(), 'D', DESH.ingot(), 'J', ModItems.jetpack_vector, 'A', CU.plateCast() });
 		
+		// Modular Jetpack
+		CraftingManager.addRecipeAuto(new ItemStack(ModItems.jetpack_modular, 1), new Object[] { "SLS", "SMS", "SLS", 'S', STEEL.plate(), 'L', ANY_RUBBER.ingot(), 'M', GUNMETAL.mechanism() });
+		CraftingManager.addRecipeAuto(new ItemStack(ModItems.jetpack_part, 1, EnumJetpackPart.TANK_COALGAS.ordinal()), new Object[] { " C ", "GTG", 'C', CU.pipe(), 'G', GUNMETAL.plate(), 'T', ModItems.gas_empty });
+		CraftingManager.addRecipeAuto(new ItemStack(ModItems.jetpack_part, 1, EnumJetpackPart.TANK_KEROSENE.ordinal()), new Object[] { " C ", "GTG", 'C', RUBBER.pipe(), 'G', WEAPONSTEEL.plate(), 'T', ModItems.gas_empty });
+		CraftingManager.addRecipeAuto(new ItemStack(ModItems.jetpack_part, 1, EnumJetpackPart.TANK_JETFUEL.ordinal()), new Object[] { " C ", "GTG", 'C', DURA.pipe(), 'G', BIGMT.plate(), 'T', ModItems.gas_empty });
+		CraftingManager.addRecipeAuto(new ItemStack(ModItems.jetpack_part, 1, EnumJetpackPart.EXTENSION_TANKS.ordinal()), new Object[] { "RRR", "TTT", "III", 'R', RUBBER.pipe(), 'T', ModItems.gas_empty, 'I', ANY_RESISTANTALLOY.ingot() });
+		CraftingManager.addRecipeAuto(new ItemStack(ModItems.jetpack_part, 1, EnumJetpackPart.THRUSTERS.ordinal()), new Object[] { "S S", "MPM", "T T", 'S', STEEL.plate(), 'M', ModItems.motor, 'P', CU.pipe(), 'T', ModItems.thruster_small });
+		CraftingManager.addRecipeAuto(new ItemStack(ModItems.jetpack_part, 1, EnumJetpackPart.THRUSTER_LARGE.ordinal()), new Object[] { "WPW", "WMW", " T ", 'W', WEAPONSTEEL.plate(), 'P', RUBBER.plate(), 'M', ModItems.motor_desh, 'T', ModItems.thruster_medium });
+		CraftingManager.addRecipeAuto(new ItemStack(ModItems.jetpack_part, 1, EnumJetpackPart.STABILIZER.ordinal()), new Object[] { "G G", "MEM", "P P", 'G', GUNMETAL.plate(), 'M', ModItems.motor, 'E', GUNMETAL.mechanism(), 'P', STEEL.pipe() });
+		CraftingManager.addRecipeAuto(new ItemStack(ModItems.jetpack_part, 1, EnumJetpackPart.WINGS.ordinal()), new Object[] { "A A", "AEA", "M M", 'A', AL.plateWelded(), 'E', GUNMETAL.mechanism(), 'M', ModItems.motor });
+
 		//Hazmat
 		CraftingManager.addRecipeAuto(new ItemStack(ModItems.hazmat_helmet, 1), new Object[] { "EEE", "EIE", " P ", 'E', ModItems.hazmat_cloth, 'I', KEY_ANYPANE, 'P', IRON.plate() });
 		CraftingManager.addRecipeAuto(new ItemStack(ModItems.hazmat_plate, 1), new Object[] { "E E", "EEE", "EEE", 'E', ModItems.hazmat_cloth });
