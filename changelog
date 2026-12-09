@@ -1,3 +1,9 @@
+## Added
+* Properly implemented the modular jetpack
+  * Parts are craftable now and are survival-usable
+  * Parts can be installed by equipping the jetpack and right clicking with the part
+  * The jetpack's general toggle keybind is still C, and now there's a keybind for switching the jetpack's mode, being F
+
 ## Changed
 * Disperser clouds of hot fluids now last one second instead of four, and the damage tick interval has been decreased
 * The AUTOCAL's hardware can now be controlled via an RoR controller
@@ -9,7 +15,12 @@
   * The receiver will send `pong` in return on the same frequency
   * This feature can be toggled with the `ROR_ALLOW_PING` server config
 * Updated the ZIRNOX GUI
+* Updated all DFC core recipes, they are now made in the plasma forge and their cost now more closely reflects their tier
 
 ## Fixed
 * Fixed chicago pile QMAW
 * Fixed primary tracking radars being able to run without power
+* Fixed an issue regarding the new weapon class
+* Fixed shift click functionality for the satellite cargo landing pad
+* Fixed overlay rendering on the gauge blocks
+* Fixed gamebreaking issues causing crashes, world corruption, bluescreens and electrical grid failures where the pneumatic storage access terminal had a missplleing
