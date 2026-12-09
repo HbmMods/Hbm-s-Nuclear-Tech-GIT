@@ -32,9 +32,9 @@ public class Identity {
 			try {
 				PrintWriter printer = new PrintWriter(idFile, StandardCharsets.US_ASCII.name());
 				int newValue = new Random().nextInt(MAX + 1);
+				value = newValue;
 				printer.write(value + "");
 				printer.close();
-				value = newValue;
 			} catch(Throwable e) { }
 		}
 
