@@ -70,6 +70,22 @@ public class BlockCableGauge extends BlockContainer implements IBlockMultiPass, 
 	}
 
 	@Override
+	@SideOnly(Side.CLIENT)
+	public IIcon getIcon(int side, int meta) {
+
+		if(RenderBlockMultipass.currentPass == 0) {
+			return blockIcon;
+		}
+
+		return side == 3 ? this.overlayGauge : this.blockIcon;
+	}
+
+	@Override
+	public boolean shouldRenderItemMulti() {
+		return true;
+	}
+
+	@Override
 	public void onBlockPlacedBy(World world, int x, int y, int z, EntityLivingBase player, ItemStack stack) {
 		int l = BlockPistonBase.determineOrientation(world, x, y, z, player);
 		world.setBlockMetadataWithNotify(x, y, z, l, 2);
