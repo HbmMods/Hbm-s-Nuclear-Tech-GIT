@@ -1767,15 +1767,18 @@ icffuel.sodium=Sodium
 icffuel.tritium=Tritium
 
 info.asbestos=My lungs are burning.
+info.blastresistance=Blast Resistance:
+info.blueprint.nocopy=Cannot be copied!
+info.blueprint.requirepaper=Right-click to copy (requires paper)
 info.coaldust=It's hard to breathe here.
 info.coil=Coil Strength
-info.templatefolder=Created with %s
 info.template_in=Input:
 info.template_in_p=Inputs:
 info.template_out=Output:
 info.template_out_p=Outputs:
 info.template_seconds=seconds
 info.template_time=Production Time:
+info.templatefolder=Created with %s
 
 item.acetylene_torch.name=Acetylene Welding Torch
 item.ajr_boots.name=Steel Ranger Boots

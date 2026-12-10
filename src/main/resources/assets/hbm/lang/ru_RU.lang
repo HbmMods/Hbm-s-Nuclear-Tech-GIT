@@ -1383,15 +1383,18 @@ icffuel.sodium=Натрий
 icffuel.tritium=Тритий
 
 info.asbestos=Мои лёгкие горят.
+info.blastresistance=Взрывоустойчивость:
+info.blueprint.nocopy=Не поддаётся копированию!
+info.blueprint.requirepaper=ПКМ, чтобы создать копию (требуется бумага)
 info.coaldust=Здесь тяжело дышать.
 info.coil=Сила катушки
-info.templatefolder=Создано с помощью %s
 info.template_in=Ввод:
 info.template_in_p=Вводы:
 info.template_out=Выход:
 info.template_out_p=Выходы:
 info.template_seconds=секунд
 info.template_time=Время производства:
+info.templatefolder=Создано с помощью %s
 
 item.acetylene_torch.name=Ацетиленовая сварочная горелка
 item.ajr_boots.name=Ботинки Стальных Рейнджеров
