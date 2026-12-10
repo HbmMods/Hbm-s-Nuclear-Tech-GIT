@@ -38,17 +38,19 @@ public class JetpackPart extends ItemEnumMulti implements IItemRendererProvider 
 		THRUSTERS(0.1, 1D),
 		THRUSTER_LARGE(0.3, 5D),
 		STABILIZER,
-		WINGS;
-		// TODO: wings with machine guns on them
+		WINGS(true),
+		WINGS_LMG(true);
 		
 		public FluidType tankType;
 		/** In µB */
 		public int tankSize;
 		public double velocity;
 		public double fuelUsageMult = 1D;
+		private boolean wings = false;
 		
 		private EnumJetpackPart() { }
 		private EnumJetpackPart(int tankSize) { this(null, tankSize, 0F); }
+		private EnumJetpackPart(boolean wings) { this.wings = wings; }
 		
 		private EnumJetpackPart(double velocity, double fuelUsageMult) {
 			this.velocity = velocity;
@@ -60,6 +62,8 @@ public class JetpackPart extends ItemEnumMulti implements IItemRendererProvider 
 			this.tankSize = tankSize;
 			this.velocity = velocity;
 		}
+		
+		public boolean isWings() { return wings; }
 	}
 	
 	@Override
@@ -82,7 +86,7 @@ public class JetpackPart extends ItemEnumMulti implements IItemRendererProvider 
 		}
 		
 		// flight model
-		if(part == EnumJetpackPart.STABILIZER || part == EnumJetpackPart.WINGS) {
+		if(part == EnumJetpackPart.STABILIZER || part.isWings()) {
 			EnumJetpackPart existingModel = JetpackModular.getInstalledFlightModel(jetpack);
 			ejectAndReplace(stack, jetpack, player, existingModel, part);
 			return stack;
@@ -167,6 +171,7 @@ public class JetpackPart extends ItemEnumMulti implements IItemRendererProvider 
 			public void renderCommonWithStack(ItemStack stack) {
 				TextureManager texMan = Minecraft.getMinecraft().renderEngine;
 				EnumJetpackPart part = EnumUtil.grabEnumSafely(EnumJetpackPart.class, stack.getItemDamage());
+				double extension = 12;
 				GL11.glRotated(180, 1, 0, 0);
 				switch(part) {
 				case TANK_COALGAS:
@@ -200,7 +205,6 @@ public class JetpackPart extends ItemEnumMulti implements IItemRendererProvider 
 					GL11.glTranslated(-1, 2, 0);
 					GL11.glScaled(0.75, 0.75, 0.75);
 					texMan.bindTexture(ResourceManager.jetpack_wings);
-					double extension = 12;
 					GL11.glPushMatrix();
 					GL11.glTranslated(-extension, 0, 0);
 					ResourceManager.jetpack_universal.renderPart("WingLeft");
@@ -208,6 +212,24 @@ public class JetpackPart extends ItemEnumMulti implements IItemRendererProvider 
 					GL11.glPushMatrix();
 					GL11.glTranslated(extension, 0, 0);
 					ResourceManager.jetpack_universal.renderPart("WingRight");
+					GL11.glPopMatrix();
+					break;
+				case WINGS_LMG:
+					GL11.glTranslated(-4.5, 6, 0);
+					GL11.glScaled(0.625, 0.625, 0.625);
+					GL11.glPushMatrix();
+					GL11.glTranslated(-extension, 0, 0);
+					texMan.bindTexture(ResourceManager.jetpack_wings);
+					ResourceManager.jetpack_universal.renderPart("WingLeft");
+					texMan.bindTexture(ResourceManager.jetpack_lmg);
+					ResourceManager.jetpack_universal.renderPart("LMGLeft");
+					GL11.glPopMatrix();
+					GL11.glPushMatrix();
+					GL11.glTranslated(extension, 0, 0);
+					texMan.bindTexture(ResourceManager.jetpack_wings);
+					ResourceManager.jetpack_universal.renderPart("WingRight");
+					texMan.bindTexture(ResourceManager.jetpack_lmg);
+					ResourceManager.jetpack_universal.renderPart("LMGRight");
 					GL11.glPopMatrix();
 					break;
 				}

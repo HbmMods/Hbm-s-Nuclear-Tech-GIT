@@ -145,6 +145,27 @@ public class ModelJetpackModular extends ModelArmorBase {
 			ResourceManager.jetpack_universal.renderPart("WingRight");
 			GL11.glPopMatrix();
 		}
+		
+		if(flightModel == EnumJetpackPart.WINGS_LMG) {
+			
+			double extension = inSlot ? 12 : wings * 12;;
+			
+			GL11.glPushMatrix();
+			GL11.glTranslated(-extension, 0, 0);
+			bindTexture(ResourceManager.jetpack_wings);
+			ResourceManager.jetpack_universal.renderPart("WingLeft");
+			bindTexture(ResourceManager.jetpack_lmg);
+			ResourceManager.jetpack_universal.renderPart("LMGLeft");
+			GL11.glPopMatrix();
+			
+			GL11.glPushMatrix();
+			GL11.glTranslated(extension, 0, 0);
+			bindTexture(ResourceManager.jetpack_wings);
+			ResourceManager.jetpack_universal.renderPart("WingRight");
+			bindTexture(ResourceManager.jetpack_lmg);
+			ResourceManager.jetpack_universal.renderPart("LMGRight");
+			GL11.glPopMatrix();
+		}
 
 		GL11.glShadeModel(GL11.GL_FLAT);
 		GL11.glPopMatrix();

@@ -1344,7 +1344,8 @@ public class ModEventHandlerClient {
 
 			if(thermalSights) RenderOverhead.renderThermalSight(event.partialTicks);
 		}
-
+		
+		RenderOverhead.renderJetpackCrosshairs(event.partialTicks);
 		RenderOverhead.renderActionPreview(event.partialTicks);
 	}
 

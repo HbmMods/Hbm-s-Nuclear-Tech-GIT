@@ -4,12 +4,17 @@ import java.util.List;
 
 import org.lwjgl.opengl.GL11;
 
+import com.hbm.entity.projectile.EntityBulletBaseMK4;
 import com.hbm.extprop.HbmPlayerProps;
 import com.hbm.handler.ArmorModHandler;
+import com.hbm.handler.HbmKeybinds.EnumKeybind;
 import com.hbm.inventory.fluid.FluidType;
 import com.hbm.items.armor.ItemArmorMod;
 import com.hbm.items.armor.jetpack.JetpackPart.EnumJetpackPart;
+import com.hbm.items.weapon.sedna.factory.XFactory556mm;
 import com.hbm.main.MainRegistry;
+import com.hbm.main.ModEventHandlerClient;
+import com.hbm.main.NTMSounds;
 import com.hbm.packet.PacketDispatcher;
 import com.hbm.packet.toclient.PlayerInformPacket;
 import com.hbm.render.item.ItemRenderBase;
@@ -31,6 +36,7 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.util.EnumChatFormatting;
+import net.minecraft.util.MathHelper;
 import net.minecraft.world.World;
 import net.minecraftforge.client.IItemRenderer;
 import net.minecraftforge.client.event.RenderPlayerEvent;
@@ -39,6 +45,7 @@ public class JetpackModular extends ItemArmorMod implements IItemRendererProvide
 
 	public static final String KEY_FUEL = "fuel";
 	public static final String KEY_MODE = "mode";
+	public static final String KEY_COOLDOWN = "cooldown";
 
 	public JetpackModular() {
 		super(ArmorModHandler.plate_only, false, true, false, false);
@@ -57,13 +64,15 @@ public class JetpackModular extends ItemArmorMod implements IItemRendererProvide
 
 	@Override
 	public void onArmorTick(World world, EntityPlayer player, ItemStack stack) {
-		if(player.ridingEntity != null) return;
 		HbmPlayerProps props = HbmPlayerProps.getData(player);
 		props.prevVelocity = new Vec3NT(player.motionX, player.motionY, player.motionZ).lengthVector();
 		props.wasFlying = false;
 		props.jetpackPowered = false;
 		
-		ArmorUtil.resetFlightTime(player);
+		int cooldown = getCooldown(stack);
+		if(cooldown > 1) setCooldown(stack, cooldown - 1);
+		
+		if(player.ridingEntity != null) return;
 		
 		JetpackMode mode = this.getMode(stack);
 		props.lastJetpackMode = mode;
@@ -80,6 +89,10 @@ public class JetpackModular extends ItemArmorMod implements IItemRendererProvide
 		
 		if(!props.enableBackpack) return;
 		
+		ArmorUtil.resetFlightTime(player);
+		
+		if(!world.isRemote && props.getKeyPressed(EnumKeybind.GUN_PRIMARY) && cooldown <= 1) this.onFireKeyHeld(player, stack);
+		
 		EnumJetpackPart tank =  this.getInstalledTank(stack);
 		EnumJetpackPart thruster = this.getInstalledThruster(stack);
 		
@@ -91,7 +104,7 @@ public class JetpackModular extends ItemArmorMod implements IItemRendererProvide
 		props.jetpackPowered = hasFuel && useUpFuel;
 		
 		if(useUpFuel && hasFuel) {
-			this.setFuel(stack, this.getFuel(stack) - 1);
+			this.setFuel(stack, this.getFuel(stack) - this.getFuelConsumption(stack));
 		}
 		
 		if(player.motionY > -0.2) player.fallDistance = 0F;
@@ -133,6 +146,7 @@ public class JetpackModular extends ItemArmorMod implements IItemRendererProvide
 	public static EnumJetpackPart getInstalledFlightModel(ItemStack stack) {
 		if(isPartInstalled(stack, EnumJetpackPart.STABILIZER)) return EnumJetpackPart.STABILIZER;
 		if(isPartInstalled(stack, EnumJetpackPart.WINGS)) return EnumJetpackPart.WINGS;
+		if(isPartInstalled(stack, EnumJetpackPart.WINGS_LMG)) return EnumJetpackPart.WINGS_LMG;
 		return null;
 	}
 	
@@ -250,8 +264,8 @@ public class JetpackModular extends ItemArmorMod implements IItemRendererProvide
 	public static boolean supportsMode(ItemStack jetpack, JetpackMode mode) {
 		if(mode == JetpackMode.STABILIZER_HOVER)	return getInstalledFlightModel(jetpack) == EnumJetpackPart.STABILIZER;
 		if(mode == JetpackMode.STABILIZER)			return getInstalledFlightModel(jetpack) == EnumJetpackPart.STABILIZER;
-		if(mode == JetpackMode.POWERED_GLIDER)		return getInstalledFlightModel(jetpack) == EnumJetpackPart.WINGS;
-		if(mode == JetpackMode.GLIDE)				return getInstalledFlightModel(jetpack) == EnumJetpackPart.WINGS;
+		if(mode == JetpackMode.POWERED_GLIDER)		return getInstalledFlightModel(jetpack).isWings();
+		if(mode == JetpackMode.GLIDE)				return getInstalledFlightModel(jetpack).isWings();
 		return true;
 	}
 	
@@ -263,6 +277,16 @@ public class JetpackModular extends ItemArmorMod implements IItemRendererProvide
 	public static void setMode(ItemStack stack, JetpackMode mode) {
 		if(!stack.hasTagCompound()) stack.stackTagCompound = new NBTTagCompound();
 		stack.stackTagCompound.setInteger(KEY_MODE, mode.ordinal());
+	}
+	
+	public static int getCooldown(ItemStack stack) {
+		if(!stack.hasTagCompound()) return 0;
+		return stack.stackTagCompound.getInteger(KEY_COOLDOWN);
+	}
+	
+	public static void setCooldown(ItemStack stack, int cooldown) {
+		if(!stack.hasTagCompound()) stack.stackTagCompound = new NBTTagCompound();
+		stack.stackTagCompound.setInteger(KEY_COOLDOWN, cooldown);
 	}
 	
 	public static void cycleMode(EntityPlayerMP player, ItemStack stack) {
@@ -289,5 +313,37 @@ public class JetpackModular extends ItemArmorMod implements IItemRendererProvide
 		}
 		
 		cycleMode(player, jetpack);
+	}
+	
+	public static void onFireKeyHeld(EntityPlayer player, ItemStack jetpack) {
+
+		JetpackMode mode = getMode(jetpack);
+		if(mode != mode.GLIDE && mode != mode.POWERED_GLIDER) return;
+		
+		EnumJetpackPart wings = getInstalledFlightModel(jetpack);
+		if(wings != EnumJetpackPart.WINGS_LMG) return;
+		
+		Vec3NT vel = new Vec3NT(player.motionX, player.motionY, player.motionZ);
+
+		double newVel = vel.lengthVector();
+		double prevVel = HbmPlayerProps.getData(player).prevVelocity;
+		double velocity = prevVel + (newVel - prevVel) * ModEventHandlerClient.globalInterp;
+		double vMax = 1.5D;
+		double vf = MathHelper.clamp_double(velocity, 0.01, vMax) / vMax;
+		double pitch = (-player.rotationPitch - 90) * vf + 90;
+		double playerYaw = -player.rotationYaw;
+		
+		Vec3NT vec = new Vec3NT(1.5, 0, 0);
+		vec.rotateAroundYDeg(playerYaw);
+		
+		for(int i = -1; i <= 1; i += 2) {
+			EntityBulletBaseMK4 proj = new EntityBulletBaseMK4(player.worldObj, XFactory556mm.r556_sp, 5, 0.01F, (float) -Math.toRadians(playerYaw), (float) Math.toRadians(pitch));
+			proj.setPositionAndRotation(player.posX + vec.xCoord * i, player.posY + vec.yCoord * i + 0.75, player.posZ + vec.zCoord * i, proj.rotationYaw, proj.rotationPitch);
+			player.worldObj.spawnEntityInWorld(proj);
+		}
+
+		player.worldObj.playSoundEffect(player.posX, player.posY, player.posZ, NTMSounds.GUN_GREASEGUN_FIRE, 1F, 0.9F + player.getRNG().nextFloat() * 0.2F);
+		
+		setCooldown(jetpack, 10);
 	}
 }

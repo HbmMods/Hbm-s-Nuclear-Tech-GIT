@@ -10,7 +10,12 @@ import org.lwjgl.opengl.GL11;
 
 import com.hbm.util.fauxpointtwelve.BlockPos;
 import com.hbm.wiaj.WorldInAJar;
+import com.hbm.extprop.HbmPlayerProps;
+import com.hbm.items.armor.jetpack.JetpackPart;
+import com.hbm.items.weapon.sedna.Crosshair;
+import com.hbm.main.ModEventHandlerClient;
 import com.hbm.util.Clock;
+import com.hbm.util.Vec3NT;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.FontRenderer;
@@ -29,7 +34,9 @@ import net.minecraft.entity.item.EntityItem;
 import net.minecraft.entity.item.EntityXPOrb;
 import net.minecraft.entity.monster.IMob;
 import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.item.ItemStack;
 import net.minecraft.util.AxisAlignedBB;
+import net.minecraft.util.MathHelper;
 import net.minecraft.util.Vec3;
 
 public class RenderOverhead {
@@ -444,6 +451,51 @@ public class RenderOverhead {
 			GL11.glShadeModel(GL11.GL_FLAT);
 
 		}
+		GL11.glPopMatrix();
+	}
+	
+	public static void renderJetpackCrosshairs(float partialTicks) {
+
+		EntityPlayer player = Minecraft.getMinecraft().thePlayer;
+		if(player.onGround || player.capabilities.isFlying) return;
+		HbmPlayerProps props = HbmPlayerProps.getData(player);
+		if(!props.enableBackpack) return;
+		ItemStack jetpack = JetpackPart.getWornJetpack(player);
+		if(jetpack == null) return;
+		
+		GL11.glPushMatrix();
+		
+		Vec3NT vel = new Vec3NT(player.motionX, player.motionY, player.motionZ);
+
+		double newVel = vel.lengthVector();
+		double prevVel = HbmPlayerProps.getData(player).prevVelocity;
+		double velocity = prevVel + (newVel - prevVel) * ModEventHandlerClient.globalInterp;
+		double vMax = 1.5D;
+		double vf = MathHelper.clamp_double(velocity, 0.01, vMax) / vMax;
+		double pitch = (-player.rotationPitch - 90) * vf;
+		double playerYaw = player.rotationYaw;
+		
+		GL11.glRotated(playerYaw, 0, -1, 0);
+		GL11.glRotated(pitch, -1, 0, 0);
+
+		Minecraft.getMinecraft().renderEngine.bindTexture(RenderScreenOverlay.misc);
+		Crosshair crs = Crosshair.L_BOX;
+		double minU = (crs.x + 1) / 256D;
+		double minV = (crs.y + 1) / 256D;
+		double maxU = minU + (crs.size - 2) / 256D;
+		double maxV = minV + (crs.size - 2) / 256D;
+		
+		GL11.glRotated(90, -1, 0, 0);
+		
+		Tessellator tess = Tessellator.instance;
+		tess.startDrawingQuads();
+		tess.setColorOpaque_F(0F, 1F, 0F);
+		tess.addVertexWithUV(1, -1, 10, maxU, minV);
+		tess.addVertexWithUV(-1, -1, 10, minU, minV);
+		tess.addVertexWithUV(-1, 1, 10, minU, maxV);
+		tess.addVertexWithUV(1, 1, 10, maxU, maxV);
+		tess.draw();
+		
 		GL11.glPopMatrix();
 	}
 }
