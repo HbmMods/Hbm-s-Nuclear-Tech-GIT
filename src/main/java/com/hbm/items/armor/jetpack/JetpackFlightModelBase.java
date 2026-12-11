@@ -3,7 +3,6 @@ package com.hbm.items.armor.jetpack;
 import org.lwjgl.opengl.GL11;
 
 import com.hbm.extprop.HbmPlayerProps;
-import com.hbm.main.ModEventHandlerClient;
 import com.hbm.util.Vec3NT;
 
 import net.minecraft.entity.player.EntityPlayer;
@@ -58,9 +57,9 @@ public abstract class JetpackFlightModelBase {
 		player.motionY += heading.yCoord * velocity * glide;
 		player.motionZ += heading.zCoord * velocity * glide;
 		
-		player.motionX /= 0.95D;
+		player.motionX /= 0.925D;
 		player.motionY /= 0.95D + speedLimit * 0.15D;
-		player.motionZ /= 0.95D;
+		player.motionZ /= 0.925D;
 		
 		HbmPlayerProps.getData(player).wasFlying = true;
 	}
@@ -68,7 +67,7 @@ public abstract class JetpackFlightModelBase {
 	public void handleRotationRendering(EntityPlayer player) { }
 
 	public void wingedGlideRendering(EntityPlayer player) {
-		
+		/*
 		//Vec3NT base = new Vec3NT(-1, 0, 0).rotateAroundYDeg(-player.rotationYaw + 90);
 		Vec3NT vel = new Vec3NT(player.motionX, player.motionY, player.motionZ);
 		//Vec3NT heading = new Vec3NT(0, 1, 0).rotateAroundZDeg(-player.rotationPitch).rotateAroundYDeg(-player.rotationYaw + 90);
@@ -85,10 +84,10 @@ public abstract class JetpackFlightModelBase {
 		double pitch = (-player.rotationPitch - 90) * vf;
 		//double yaw = Math.toDegrees(Math.atan2(total.xCoord, total.zCoord));
 		//System.out.println(total.yCoord + "");
-		//if(total.yCoord > 0) pitch *= -1;
+		//if(total.yCoord > 0) pitch *= -1;*/
 		
+		double pitch = JetpackGuns.getPitch(player) - 90D;
 		double playerYaw = player.rotationYaw;
-
 		double vOffset = -1D;
 		
 		GL11.glTranslated(0, vOffset, 0);

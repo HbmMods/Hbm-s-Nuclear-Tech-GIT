@@ -5,6 +5,8 @@ import java.util.Random;
 import org.lwjgl.opengl.GL11;
 
 import com.hbm.extprop.HbmPlayerProps;
+import com.hbm.handler.ArmorModHandler;
+import com.hbm.items.ModItems;
 import com.hbm.items.armor.jetpack.JetpackModular;
 import com.hbm.items.armor.jetpack.JetpackModular.JetpackMode;
 import com.hbm.items.armor.jetpack.JetpackPart.EnumJetpackPart;
@@ -49,6 +51,12 @@ public class ModelJetpackModular extends ModelArmorBase {
 
 		public ModelRendererJetpack() { super(null); }
 		public void setContext(ItemStack stack, EntityLivingBase entity, float interp) {
+			if(stack != null) {
+				if(stack.getItem() != ModItems.jetpack_modular) {
+					ItemStack jetpack = ArmorModHandler.pryMods(stack)[ArmorModHandler.plate_only];
+					if(jetpack.getItem() == ModItems.jetpack_modular) stack = jetpack;
+				}
+			}
 			this.stackCtx = stack;
 			this.entityCtx = entity;
 			this.interpCtx = interp;
@@ -164,6 +172,27 @@ public class ModelJetpackModular extends ModelArmorBase {
 			ResourceManager.jetpack_universal.renderPart("WingRight");
 			bindTexture(ResourceManager.jetpack_lmg);
 			ResourceManager.jetpack_universal.renderPart("LMGRight");
+			GL11.glPopMatrix();
+		}
+		
+		if(flightModel == EnumJetpackPart.WINGS_HMG) {
+			
+			double extension = inSlot ? 12 : wings * 12;;
+			
+			GL11.glPushMatrix();
+			GL11.glTranslated(-extension, 0, 0);
+			bindTexture(ResourceManager.jetpack_wings);
+			ResourceManager.jetpack_universal.renderPart("WingLeft");
+			bindTexture(ResourceManager.jetpack_hmg);
+			ResourceManager.jetpack_universal.renderPart("HMGLeft");
+			GL11.glPopMatrix();
+			
+			GL11.glPushMatrix();
+			GL11.glTranslated(extension, 0, 0);
+			bindTexture(ResourceManager.jetpack_wings);
+			ResourceManager.jetpack_universal.renderPart("WingRight");
+			bindTexture(ResourceManager.jetpack_hmg);
+			ResourceManager.jetpack_universal.renderPart("HMGRight");
 			GL11.glPopMatrix();
 		}
 

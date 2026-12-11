@@ -64,7 +64,7 @@ public class TileEntityDroneCrate extends TileEntityMachineBase implements IGUIP
 			this.setupFluidPorts(getPorts());
 			this.updateAllPorts();
 			
-			if(this.sendingMode) {
+			if(!this.sendingMode) {
 				this.provideFluid(((IFluidStandardSenderMK2) this).getSendingTanks());
 			} else {
 				this.receiveFluid(((IFluidStandardReceiverMK2) this).getReceivingTanks());

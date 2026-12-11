@@ -85,6 +85,10 @@ public class NTMSounds {
 	public static final String GUN_PLEASE_REMOVE_MY_EARDRUMS_THANKS = "hbm:weapon.fire.loudestNoiseOnEarth"; // folly fires
 	public static final String GUN_VYLET_PONY_CUTIEMARKS_AND_THE_THINGS_THAT_BIND_US_INTRO_JINGLE = "hbm:weapon.fire.vstar"; // you know how we do it
 	
+	/// JETPACK WEAPONS ///
+	public static final String JETPACK_GUN_LMG = "hbm:weapon.fire.jetpackLMG";
+	public static final String JETPACK_GUN_HMG = "hbm:weapon.fire.jetpackHMG";
+	
 	/// WEAPON SPECIAL EFFECTS ///
 	public static final String GUN_GO_GO_GADGET_FUCK_EVERYTHING_IN_THIS_GENERAL_DIRECTION = "hbm:alarm.trainHorn";
 	public static final String GUN_SOLDIER_TF2_BOAT_EXE_WAV_MP3 = "hbm:weapon.boat";

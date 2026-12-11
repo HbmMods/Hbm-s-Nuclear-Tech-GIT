@@ -245,6 +245,9 @@
     "weapon.fire.amat": {"category": "player", "sounds": ["weapon/fire/amat"]},
     "weapon.fire.pistolLight": {"category": "player", "sounds": ["weapon/fire/pistolLight"]},
     "weapon.fire.mk108": {"category": "player", "sounds": ["weapon/fire/mk108"]},
+    
+    "weapon.fire.jetpackLMG": {"category": "player", "sounds": ["weapon/fire/jetpackLMG"]},
+    "weapon.fire.jetpackHMG": {"category": "player", "sounds": ["weapon/fire/jetpackHMG"]},
 
     "weapon.reload.boltClose": {"category": "player", "sounds": ["weapon/reload/boltClose"]},
     "weapon.reload.boltOpen": {"category": "player", "sounds": ["weapon/reload/boltOpen"]},

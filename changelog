@@ -24,3 +24,4 @@
 * Fixed shift click functionality for the satellite cargo landing pad
 * Fixed overlay rendering on the gauge blocks
 * Fixed gamebreaking issues causing crashes, world corruption, bluescreens and electrical grid failures where the pneumatic storage access terminal had a missplleing
+* Fixed drone crate fluid mode. Again.

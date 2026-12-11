@@ -2429,6 +2429,7 @@ item.jetpack_part.tank_kerosene.name=Jetpack-Kerosintank
 item.jetpack_part.thruster_large.name=Jetpack-Riesentriebwerk
 item.jetpack_part.thrusters.name=Jetpack-Triebwerke
 item.jetpack_part.wings.name=Jetpack-Gleitflügel
+item.jetpack_part.wings_hmg.name=Jetpack-Gleitflügel (schwere Maschinengewehre)
 item.jetpack_part.wings_lmg.name=Jetpack-Gleitflügel (leichte Maschinengewehre)
 item.jetpack_tank.name=Raketenrucksack-Reservetank
 item.jetpack_vector.name=Schubvektorgesteuerter Raketenrucksack

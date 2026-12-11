@@ -131,6 +131,8 @@ public class ArmorRecipes {
 		CraftingManager.addRecipeAuto(new ItemStack(ModItems.jetpack_part, 1, EnumJetpackPart.THRUSTER_LARGE.ordinal()), new Object[] { "WPW", "WMW", " T ", 'W', WEAPONSTEEL.plate(), 'P', RUBBER.plate(), 'M', ModItems.motor_desh, 'T', ModItems.thruster_medium });
 		CraftingManager.addRecipeAuto(new ItemStack(ModItems.jetpack_part, 1, EnumJetpackPart.STABILIZER.ordinal()), new Object[] { "G G", "MEM", "P P", 'G', GUNMETAL.plate(), 'M', ModItems.motor, 'E', GUNMETAL.mechanism(), 'P', STEEL.pipe() });
 		CraftingManager.addRecipeAuto(new ItemStack(ModItems.jetpack_part, 1, EnumJetpackPart.WINGS.ordinal()), new Object[] { "A A", "AEA", "M M", 'A', AL.plateWelded(), 'E', GUNMETAL.mechanism(), 'M', ModItems.motor });
+		CraftingManager.addRecipeAuto(new ItemStack(ModItems.jetpack_part, 1, EnumJetpackPart.WINGS_LMG.ordinal()), new Object[] { "B B", "RWR", "M M", 'B', DURA.lightBarrel(), 'R', DURA.lightReceiver(), 'W', new ItemStack(ModItems.jetpack_part, 1, EnumJetpackPart.WINGS.ordinal()), 'M', GUNMETAL.mechanism() });
+		CraftingManager.addRecipeAuto(new ItemStack(ModItems.jetpack_part, 1, EnumJetpackPart.WINGS_HMG.ordinal()), new Object[] { "B B", "RWR", "M M", 'B', WEAPONSTEEL.heavyBarrel(), 'R', WEAPONSTEEL.heavyReceiver(), 'W', new ItemStack(ModItems.jetpack_part, 1, EnumJetpackPart.WINGS.ordinal()), 'M', WEAPONSTEEL.mechanism() });
 
 		//Hazmat
 		CraftingManager.addRecipeAuto(new ItemStack(ModItems.hazmat_helmet, 1), new Object[] { "EEE", "EIE", " P ", 'E', ModItems.hazmat_cloth, 'I', KEY_ANYPANE, 'P', IRON.plate() });

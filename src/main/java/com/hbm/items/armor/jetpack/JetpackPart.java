@@ -35,11 +35,12 @@ public class JetpackPart extends ItemEnumMulti implements IItemRendererProvider 
 		TANK_KEROSENE(Fluids.KEROSENE, 4_000_000, 1F),
 		TANK_JETFUEL(Fluids.KEROSENE_REFORM, 8_000_000, 1.25F),
 		EXTENSION_TANKS(12_000_000),
-		THRUSTERS(0.1, 1D),
-		THRUSTER_LARGE(0.3, 5D),
+		THRUSTERS(0.1, 0.5D),
+		THRUSTER_LARGE(0.3, 2.5D),
 		STABILIZER,
 		WINGS(true),
-		WINGS_LMG(true);
+		WINGS_LMG(true),
+		WINGS_HMG(true);
 		
 		public FluidType tankType;
 		/** In µB */
@@ -150,7 +151,7 @@ public class JetpackPart extends ItemEnumMulti implements IItemRendererProvider 
 	@Override
 	public void addInformation(ItemStack stack, EntityPlayer player, List list, boolean bool) {
 
-		for(String loc : I18nUtil.autoBreak(Minecraft.getMinecraft().fontRenderer, I18nUtil.resolveKey(this.getUnlocalizedName(stack) + ".desc"), I18nUtil.STANDARD_AUTOBREAK)) {
+		for(String loc : I18nUtil.autoBreakWithParagraphs(Minecraft.getMinecraft().fontRenderer, I18nUtil.resolveKey(this.getUnlocalizedName(stack) + ".desc"), I18nUtil.STANDARD_AUTOBREAK)) {
 			list.add(EnumChatFormatting.YELLOW + loc);
 		}
 	}
@@ -230,6 +231,24 @@ public class JetpackPart extends ItemEnumMulti implements IItemRendererProvider 
 					ResourceManager.jetpack_universal.renderPart("WingRight");
 					texMan.bindTexture(ResourceManager.jetpack_lmg);
 					ResourceManager.jetpack_universal.renderPart("LMGRight");
+					GL11.glPopMatrix();
+					break;
+				case WINGS_HMG:
+					GL11.glTranslated(-4.5, 6, 0);
+					GL11.glScaled(0.625, 0.625, 0.625);
+					GL11.glPushMatrix();
+					GL11.glTranslated(-extension, 0, 0);
+					texMan.bindTexture(ResourceManager.jetpack_wings);
+					ResourceManager.jetpack_universal.renderPart("WingLeft");
+					texMan.bindTexture(ResourceManager.jetpack_hmg);
+					ResourceManager.jetpack_universal.renderPart("HMGLeft");
+					GL11.glPopMatrix();
+					GL11.glPushMatrix();
+					GL11.glTranslated(extension, 0, 0);
+					texMan.bindTexture(ResourceManager.jetpack_wings);
+					ResourceManager.jetpack_universal.renderPart("WingRight");
+					texMan.bindTexture(ResourceManager.jetpack_hmg);
+					ResourceManager.jetpack_universal.renderPart("HMGRight");
 					GL11.glPopMatrix();
 					break;
 				}

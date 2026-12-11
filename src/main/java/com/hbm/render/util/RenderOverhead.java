@@ -11,11 +11,10 @@ import org.lwjgl.opengl.GL11;
 import com.hbm.util.fauxpointtwelve.BlockPos;
 import com.hbm.wiaj.WorldInAJar;
 import com.hbm.extprop.HbmPlayerProps;
+import com.hbm.items.armor.jetpack.JetpackGuns;
 import com.hbm.items.armor.jetpack.JetpackPart;
 import com.hbm.items.weapon.sedna.Crosshair;
-import com.hbm.main.ModEventHandlerClient;
 import com.hbm.util.Clock;
-import com.hbm.util.Vec3NT;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.FontRenderer;
@@ -36,7 +35,6 @@ import net.minecraft.entity.monster.IMob;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.AxisAlignedBB;
-import net.minecraft.util.MathHelper;
 import net.minecraft.util.Vec3;
 
 public class RenderOverhead {
@@ -465,14 +463,7 @@ public class RenderOverhead {
 		
 		GL11.glPushMatrix();
 		
-		Vec3NT vel = new Vec3NT(player.motionX, player.motionY, player.motionZ);
-
-		double newVel = vel.lengthVector();
-		double prevVel = HbmPlayerProps.getData(player).prevVelocity;
-		double velocity = prevVel + (newVel - prevVel) * ModEventHandlerClient.globalInterp;
-		double vMax = 1.5D;
-		double vf = MathHelper.clamp_double(velocity, 0.01, vMax) / vMax;
-		double pitch = (-player.rotationPitch - 90) * vf;
+		double pitch = JetpackGuns.getPitch(player) - 90D;
 		double playerYaw = player.rotationYaw;
 		
 		GL11.glRotated(playerYaw, 0, -1, 0);
