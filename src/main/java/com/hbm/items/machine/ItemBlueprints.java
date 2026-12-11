@@ -118,7 +118,7 @@ public class ItemBlueprints extends Item {
 		if(poolName.startsWith(GenericRecipes.POOL_PREFIX_SECRET)) {
 			list.add(EnumChatFormatting.RED + I18nUtil.resolveKey("info.blueprint.nocopy"));
 		} else {
-			list.add(EnumChatFormatting.YELLOW + I18nUtil.resolveKey("info.blueprint.requirepaper"));
+			list.add(EnumChatFormatting.YELLOW + I18nUtil.resolveKey("info.blueprint.copy"));
 		}
 		
 		for(String name : pool) {
