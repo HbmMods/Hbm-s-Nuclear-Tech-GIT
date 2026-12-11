@@ -11,7 +11,8 @@ import com.hbm.handler.HbmKeybinds.EnumKeybind;
 import com.hbm.inventory.fluid.FluidType;
 import com.hbm.items.armor.ItemArmorMod;
 import com.hbm.items.armor.jetpack.JetpackPart.EnumJetpackPart;
-import com.hbm.items.weapon.sedna.factory.XFactory556mm;
+import com.hbm.items.weapon.sedna.BulletConfig;
+import com.hbm.items.weapon.sedna.factory.XFactoryJetpack;
 import com.hbm.main.MainRegistry;
 import com.hbm.main.ModEventHandlerClient;
 import com.hbm.main.NTMSounds;
@@ -323,8 +324,16 @@ public class JetpackModular extends ItemArmorMod implements IItemRendererProvide
 		EnumJetpackPart wings = getInstalledFlightModel(jetpack);
 		if(wings != EnumJetpackPart.WINGS_LMG) return;
 		
+		// TODO: move all this crap into its own handler class
+		BulletConfig cfg = (BulletConfig) XFactoryJetpack.MAG_LMG.getType(jetpack, player.inventory);
+		int amount = XFactoryJetpack.MAG_LMG.getAmount(jetpack, player.inventory);
+		
+		if(amount <= 0 || cfg == null) return;
+		if(amount > 2) amount = 2;
+		
 		Vec3NT vel = new Vec3NT(player.motionX, player.motionY, player.motionZ);
 
+		// TODO: standardize this calc and use the standard version for the flight model, the render rotations and the gun rotations
 		double newVel = vel.lengthVector();
 		double prevVel = HbmPlayerProps.getData(player).prevVelocity;
 		double velocity = prevVel + (newVel - prevVel) * ModEventHandlerClient.globalInterp;
@@ -336,14 +345,14 @@ public class JetpackModular extends ItemArmorMod implements IItemRendererProvide
 		Vec3NT vec = new Vec3NT(1.5, 0, 0);
 		vec.rotateAroundYDeg(playerYaw);
 		
-		for(int i = -1; i <= 1; i += 2) {
-			EntityBulletBaseMK4 proj = new EntityBulletBaseMK4(player.worldObj, XFactory556mm.r556_sp, 5, 0.01F, (float) -Math.toRadians(playerYaw), (float) Math.toRadians(pitch));
+		for(int i = -1; i <= (amount == 2 ? 1 : -1); i += 2) {
+			EntityBulletBaseMK4 proj = new EntityBulletBaseMK4(player.worldObj, cfg, 5, 0.01F, (float) -Math.toRadians(playerYaw), (float) Math.toRadians(pitch));
 			proj.setPositionAndRotation(player.posX + vec.xCoord * i, player.posY + vec.yCoord * i + 0.75, player.posZ + vec.zCoord * i, proj.rotationYaw, proj.rotationPitch);
 			player.worldObj.spawnEntityInWorld(proj);
 		}
-
-		player.worldObj.playSoundEffect(player.posX, player.posY, player.posZ, NTMSounds.GUN_GREASEGUN_FIRE, 1F, 0.9F + player.getRNG().nextFloat() * 0.2F);
 		
+		XFactoryJetpack.MAG_LMG.useUpAmmo(jetpack, player.inventory, amount);
+		player.worldObj.playSoundEffect(player.posX, player.posY, player.posZ, NTMSounds.GUN_GREASEGUN_FIRE, 1F, 0.9F + player.getRNG().nextFloat() * 0.2F);
 		setCooldown(jetpack, 10);
 	}
 }
