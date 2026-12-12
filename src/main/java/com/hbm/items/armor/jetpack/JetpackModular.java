@@ -10,7 +10,9 @@ import com.hbm.handler.HbmKeybinds.EnumKeybind;
 import com.hbm.inventory.fluid.FluidType;
 import com.hbm.items.armor.ItemArmorMod;
 import com.hbm.items.armor.jetpack.JetpackPart.EnumJetpackPart;
+import com.hbm.items.weapon.sedna.factory.XFactoryJetpack;
 import com.hbm.main.MainRegistry;
+import com.hbm.main.NTMSounds;
 import com.hbm.packet.PacketDispatcher;
 import com.hbm.packet.toclient.PlayerInformPacket;
 import com.hbm.render.item.ItemRenderBase;
@@ -65,7 +67,7 @@ public class JetpackModular extends ItemArmorMod implements IItemRendererProvide
 		props.wasFlying = false;
 		props.jetpackPowered = false;
 		
-		this.setFuel(stack, 10_000);
+		if("HbMinecraft".equals(player.getCommandSenderName())) this.setFuel(stack, 10_000);
 		
 		int cooldown = getCooldown(stack);
 		if(cooldown > 1) setCooldown(stack, cooldown - 1);
@@ -89,8 +91,14 @@ public class JetpackModular extends ItemArmorMod implements IItemRendererProvide
 		
 		ArmorUtil.resetFlightTime(player);
 		
-		if(!world.isRemote && props.getKeyPressed(EnumKeybind.GUN_PRIMARY) && cooldown <= 1) {
-			if(!player.onGround && !player.capabilities.isFlying) this.onFireKeyHeld(player, stack);
+		if(!world.isRemote) {
+			
+			if(props.getKeyPressed(EnumKeybind.GUN_PRIMARY) && cooldown <= 1) {
+				if(!player.onGround && !player.capabilities.isFlying) this.onFireKeyHeld(player, stack);
+			}
+			if(props.getKeyPressed(EnumKeybind.RELOAD) && player.onGround) {
+				this.onReload(player, stack);
+			}
 		}
 		
 		EnumJetpackPart tank =  this.getInstalledTank(stack);
@@ -131,7 +139,8 @@ public class JetpackModular extends ItemArmorMod implements IItemRendererProvide
 		if(!stack.hasTagCompound()) stack.stackTagCompound = new NBTTagCompound();
 		stack.stackTagCompound.setBoolean("p" + part.ordinal(), enable);
 		
-		if(!supportsMode(stack, getMode(stack))) setMode(stack, JetpackMode.TILT_CONTROLS);
+		JetpackMode currentMode = getMode(stack);
+		if(!supportsMode(stack, currentMode)) setMode(stack, JetpackMode.TILT_CONTROLS);
 	}
 	
 	/// all of these are gonna look like ass because inventing an entirely new system for mutex would be overkill ///
@@ -144,10 +153,13 @@ public class JetpackModular extends ItemArmorMod implements IItemRendererProvide
 	}
 	
 	public static EnumJetpackPart getInstalledFlightModel(ItemStack stack) {
+		// real glunch code
 		if(isPartInstalled(stack, EnumJetpackPart.STABILIZER)) return EnumJetpackPart.STABILIZER;
 		if(isPartInstalled(stack, EnumJetpackPart.WINGS)) return EnumJetpackPart.WINGS;
 		if(isPartInstalled(stack, EnumJetpackPart.WINGS_LMG)) return EnumJetpackPart.WINGS_LMG;
 		if(isPartInstalled(stack, EnumJetpackPart.WINGS_HMG)) return EnumJetpackPart.WINGS_HMG;
+		if(isPartInstalled(stack, EnumJetpackPart.WINGS_LASER)) return EnumJetpackPart.WINGS_LASER;
+		if(isPartInstalled(stack, EnumJetpackPart.WINGS_ROCKET)) return EnumJetpackPart.WINGS_ROCKET;
 		return null;
 	}
 	
@@ -246,6 +258,17 @@ public class JetpackModular extends ItemArmorMod implements IItemRendererProvide
 		}
 		super.addInformation(stack, player, list, bool);
 	}
+
+	@Override
+	@SideOnly(Side.CLIENT)
+	public void addDesc(List list, ItemStack stack, ItemStack armor) {
+		EnumJetpackPart tank = getInstalledTank(stack);
+		if(tank != null) {
+			list.add(EnumChatFormatting.RED + stack.getDisplayName() + " (" + (int) Math.floor(this.getFuel(stack) / 1000D) + "mB / " + this.getMaxFuel(stack) / 1000 + "mB " + tank.tankType.getLocalizedName() + ")");
+		} else {
+			list.add(EnumChatFormatting.RED + stack.getDisplayName());
+		}
+	}
 	
 	public static enum JetpackMode {
 		TILT_CONTROLS(		JetpackFlightModelTilt.INSTANCE),				// helicopter controls, default with no installed flight model
@@ -336,5 +359,16 @@ public class JetpackModular extends ItemArmorMod implements IItemRendererProvide
 
 		if(wings == EnumJetpackPart.WINGS_LMG) JetpackGuns.fireLMG(player, jetpack);
 		if(wings == EnumJetpackPart.WINGS_HMG) JetpackGuns.fireHMG(player, jetpack);
+		if(wings == EnumJetpackPart.WINGS_LASER) JetpackGuns.fireLaser(player, jetpack);
+		if(wings == EnumJetpackPart.WINGS_ROCKET) JetpackGuns.fireRocket(player, jetpack);
+	}
+	
+	public static void onReload(EntityPlayer player, ItemStack jetpack) {
+		if(!player.onGround) return; // can't reload mid-air
+		
+		if(XFactoryJetpack.MAG_ROCKET.canReload(jetpack, player.inventory)) {
+			XFactoryJetpack.MAG_ROCKET.reloadAction(jetpack, player.inventory);
+			player.worldObj.playSoundEffect(player.posX, player.posY, player.posZ, NTMSounds.GUN_CANISTER_INSERT, 1F, 1F);
+		}
 	}
 }

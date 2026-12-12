@@ -21,6 +21,7 @@ import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
+import net.minecraft.util.ResourceLocation;
 
 public class ModelJetpackModular extends ModelArmorBase {
 	
@@ -141,7 +142,7 @@ public class ModelJetpackModular extends ModelArmorBase {
 		if(flightModel == EnumJetpackPart.WINGS) {
 			
 			bindTexture(ResourceManager.jetpack_wings);
-			double extension = inSlot ? 12 : wings * 12;;
+			double extension = inSlot ? 12 : wings * 12;
 			
 			GL11.glPushMatrix();
 			GL11.glTranslated(-extension, 0, 0);
@@ -155,48 +156,45 @@ public class ModelJetpackModular extends ModelArmorBase {
 		}
 		
 		if(flightModel == EnumJetpackPart.WINGS_LMG) {
-			
-			double extension = inSlot ? 12 : wings * 12;;
-			
-			GL11.glPushMatrix();
-			GL11.glTranslated(-extension, 0, 0);
-			bindTexture(ResourceManager.jetpack_wings);
-			ResourceManager.jetpack_universal.renderPart("WingLeft");
-			bindTexture(ResourceManager.jetpack_lmg);
-			ResourceManager.jetpack_universal.renderPart("LMGLeft");
-			GL11.glPopMatrix();
-			
-			GL11.glPushMatrix();
-			GL11.glTranslated(extension, 0, 0);
-			bindTexture(ResourceManager.jetpack_wings);
-			ResourceManager.jetpack_universal.renderPart("WingRight");
-			bindTexture(ResourceManager.jetpack_lmg);
-			ResourceManager.jetpack_universal.renderPart("LMGRight");
-			GL11.glPopMatrix();
+			double extension = inSlot ? 12 : wings * 12;
+			renderWings(extension, ResourceManager.jetpack_lmg, "LMGLeft", "LMGRight");
 		}
 		
 		if(flightModel == EnumJetpackPart.WINGS_HMG) {
-			
-			double extension = inSlot ? 12 : wings * 12;;
-			
-			GL11.glPushMatrix();
-			GL11.glTranslated(-extension, 0, 0);
-			bindTexture(ResourceManager.jetpack_wings);
-			ResourceManager.jetpack_universal.renderPart("WingLeft");
-			bindTexture(ResourceManager.jetpack_hmg);
-			ResourceManager.jetpack_universal.renderPart("HMGLeft");
-			GL11.glPopMatrix();
-			
-			GL11.glPushMatrix();
-			GL11.glTranslated(extension, 0, 0);
-			bindTexture(ResourceManager.jetpack_wings);
-			ResourceManager.jetpack_universal.renderPart("WingRight");
-			bindTexture(ResourceManager.jetpack_hmg);
-			ResourceManager.jetpack_universal.renderPart("HMGRight");
-			GL11.glPopMatrix();
+			double extension = inSlot ? 12 : wings * 12;
+			renderWings(extension, ResourceManager.jetpack_hmg, "HMGLeft", "HMGRight");
+		}
+		
+		if(flightModel == EnumJetpackPart.WINGS_LASER) {
+			double extension = inSlot ? 12 : wings * 12;
+			renderWings(extension, ResourceManager.jetpack_laser, "LaserLeft", "LaserRight");
+		}
+		
+		if(flightModel == EnumJetpackPart.WINGS_ROCKET) {
+			double extension = inSlot ? 12 : wings * 12;
+			renderWings(extension, ResourceManager.jetpack_rocket, "RocketLeft", "RocketRight");
 		}
 
 		GL11.glShadeModel(GL11.GL_FLAT);
+		GL11.glPopMatrix();
+	}
+	
+	public static void renderWings(double extension, ResourceLocation texture, String left, String right) {
+		
+		GL11.glPushMatrix();
+		GL11.glTranslated(-extension, 0, 0);
+		bindTexture(ResourceManager.jetpack_wings);
+		ResourceManager.jetpack_universal.renderPart("WingLeft");
+		bindTexture(texture);
+		ResourceManager.jetpack_universal.renderPart(left);
+		GL11.glPopMatrix();
+		
+		GL11.glPushMatrix();
+		GL11.glTranslated(extension, 0, 0);
+		bindTexture(ResourceManager.jetpack_wings);
+		ResourceManager.jetpack_universal.renderPart("WingRight");
+		bindTexture(texture);
+		ResourceManager.jetpack_universal.renderPart(right);
 		GL11.glPopMatrix();
 	}
 	

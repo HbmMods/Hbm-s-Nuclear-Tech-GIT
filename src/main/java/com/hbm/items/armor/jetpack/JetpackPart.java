@@ -21,6 +21,7 @@ import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.EnumChatFormatting;
+import net.minecraft.util.ResourceLocation;
 import net.minecraft.world.World;
 import net.minecraftforge.client.IItemRenderer;
 
@@ -40,7 +41,9 @@ public class JetpackPart extends ItemEnumMulti implements IItemRendererProvider 
 		STABILIZER,
 		WINGS(true),
 		WINGS_LMG(true),
-		WINGS_HMG(true);
+		WINGS_HMG(true),
+		WINGS_LASER(true),
+		WINGS_ROCKET(true);
 		
 		public FluidType tankType;
 		/** In µB */
@@ -81,7 +84,7 @@ public class JetpackPart extends ItemEnumMulti implements IItemRendererProvider 
 		// tank
 		if(part.tankType != null) {
 			EnumJetpackPart existingTank = JetpackModular.getInstalledTank(jetpack);
-			JetpackModular.setFuel(jetpack, 0);
+			JetpackModular.setFuel(jetpack, 0); // reset fuel on type change
 			ejectAndReplace(stack, jetpack, player, existingTank, part);
 			return stack;
 		}
@@ -112,11 +115,11 @@ public class JetpackPart extends ItemEnumMulti implements IItemRendererProvider 
 	
 	/** If there supplied existing part is installed, eject it, finally install the new part */
 	public static void ejectAndReplace(ItemStack stack, ItemStack jetpack, EntityPlayer player, EnumJetpackPart existing, EnumJetpackPart newPart) {
+		JetpackModular.togglePart(jetpack, newPart, true);
 		if(existing != null) {
 			ejectPart(player, existing);
 			JetpackModular.togglePart(jetpack, existing, false);
 		}
-		JetpackModular.togglePart(jetpack, newPart, true);
 		stack.stackSize--;
 	}
 	
@@ -174,6 +177,7 @@ public class JetpackPart extends ItemEnumMulti implements IItemRendererProvider 
 				EnumJetpackPart part = EnumUtil.grabEnumSafely(EnumJetpackPart.class, stack.getItemDamage());
 				double extension = 12;
 				GL11.glRotated(180, 1, 0, 0);
+				GL11.glShadeModel(GL11.GL_SMOOTH);
 				switch(part) {
 				case TANK_COALGAS:
 				case TANK_JETFUEL:
@@ -218,41 +222,45 @@ public class JetpackPart extends ItemEnumMulti implements IItemRendererProvider 
 				case WINGS_LMG:
 					GL11.glTranslated(-4.5, 6, 0);
 					GL11.glScaled(0.625, 0.625, 0.625);
-					GL11.glPushMatrix();
-					GL11.glTranslated(-extension, 0, 0);
-					texMan.bindTexture(ResourceManager.jetpack_wings);
-					ResourceManager.jetpack_universal.renderPart("WingLeft");
-					texMan.bindTexture(ResourceManager.jetpack_lmg);
-					ResourceManager.jetpack_universal.renderPart("LMGLeft");
-					GL11.glPopMatrix();
-					GL11.glPushMatrix();
-					GL11.glTranslated(extension, 0, 0);
-					texMan.bindTexture(ResourceManager.jetpack_wings);
-					ResourceManager.jetpack_universal.renderPart("WingRight");
-					texMan.bindTexture(ResourceManager.jetpack_lmg);
-					ResourceManager.jetpack_universal.renderPart("LMGRight");
-					GL11.glPopMatrix();
+					renderWings(extension, ResourceManager.jetpack_lmg, "LMGLeft", "LMGRight");
 					break;
 				case WINGS_HMG:
 					GL11.glTranslated(-4.5, 6, 0);
 					GL11.glScaled(0.625, 0.625, 0.625);
-					GL11.glPushMatrix();
-					GL11.glTranslated(-extension, 0, 0);
-					texMan.bindTexture(ResourceManager.jetpack_wings);
-					ResourceManager.jetpack_universal.renderPart("WingLeft");
-					texMan.bindTexture(ResourceManager.jetpack_hmg);
-					ResourceManager.jetpack_universal.renderPart("HMGLeft");
-					GL11.glPopMatrix();
-					GL11.glPushMatrix();
-					GL11.glTranslated(extension, 0, 0);
-					texMan.bindTexture(ResourceManager.jetpack_wings);
-					ResourceManager.jetpack_universal.renderPart("WingRight");
-					texMan.bindTexture(ResourceManager.jetpack_hmg);
-					ResourceManager.jetpack_universal.renderPart("HMGRight");
-					GL11.glPopMatrix();
+					renderWings(extension, ResourceManager.jetpack_hmg, "HMGLeft", "HMGRight");
+					break;
+				case WINGS_LASER:
+					GL11.glTranslated(-2.5, 3, 0);
+					GL11.glScaled(0.75, 0.75, 0.75);
+					renderWings(extension, ResourceManager.jetpack_laser, "LaserLeft", "LaserRight");
+					break;
+				case WINGS_ROCKET:
+					GL11.glTranslated(-3, 5, 0);
+					GL11.glScaled(0.6875, 0.6875, 0.6875);
+					renderWings(extension, ResourceManager.jetpack_rocket, "RocketLeft", "RocketRight");
 					break;
 				}
 				texMan.bindTexture(ResourceManager.jetpack_base); ResourceManager.jetpack_universal.renderPart("Base");
+				GL11.glShadeModel(GL11.GL_FLAT);
+			}
+			
+			protected void renderWings(double extension, ResourceLocation texture, String left, String right) {
+				TextureManager texMan = Minecraft.getMinecraft().renderEngine;
+				
+				GL11.glPushMatrix();
+				GL11.glTranslated(-extension, 0, 0);
+				texMan.bindTexture(ResourceManager.jetpack_wings);
+				ResourceManager.jetpack_universal.renderPart("WingLeft");
+				texMan.bindTexture(texture);
+				ResourceManager.jetpack_universal.renderPart(left);
+				GL11.glPopMatrix();
+				GL11.glPushMatrix();
+				GL11.glTranslated(extension, 0, 0);
+				texMan.bindTexture(ResourceManager.jetpack_wings);
+				ResourceManager.jetpack_universal.renderPart("WingRight");
+				texMan.bindTexture(texture);
+				ResourceManager.jetpack_universal.renderPart(right);
+				GL11.glPopMatrix();
 			}};
 	}
 }

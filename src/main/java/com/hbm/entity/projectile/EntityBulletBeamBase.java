@@ -80,9 +80,7 @@ public class EntityBulletBeamBase extends Entity implements IEntityAdditionalSpa
 		
 		this.setPosition(this.posX, this.posY, this.posZ);
 		
-		this.headingX = (double) (-MathHelper.sin(this.rotationYaw / 180.0F * (float) Math.PI) * MathHelper.cos(this.rotationPitch / 180.0F * (float) Math.PI));
-		this.headingZ = (double) (MathHelper.cos(this.rotationYaw / 180.0F * (float) Math.PI) * MathHelper.cos(this.rotationPitch / 180.0F * (float) Math.PI));
-		this.headingY = (double) (-MathHelper.sin((this.rotationPitch) / 180.0F * (float) Math.PI));
+		setHeadingFromCurrentRotation();
 		
 		double range = 250D;
 		this.headingX *= range;
@@ -95,7 +93,10 @@ public class EntityBulletBeamBase extends Entity implements IEntityAdditionalSpa
 	public void setRotationsFromVector(Vec3 delta) {
 		this.rotationPitch = (float) (-Math.asin(delta.yCoord / delta.lengthVector()) * 180D / Math.PI);
 		this.rotationYaw = (float) (-Math.atan2(delta.xCoord, delta.zCoord) * 180D / Math.PI);
-		
+		setHeadingFromCurrentRotation();
+	}
+	
+	public void setHeadingFromCurrentRotation() {
 		this.headingX = (double) (-MathHelper.sin(this.rotationYaw / 180.0F * (float) Math.PI) * MathHelper.cos(this.rotationPitch / 180.0F * (float) Math.PI));
 		this.headingZ = (double) (MathHelper.cos(this.rotationYaw / 180.0F * (float) Math.PI) * MathHelper.cos(this.rotationPitch / 180.0F * (float) Math.PI));
 		this.headingY = (double) (-MathHelper.sin((this.rotationPitch) / 180.0F * (float) Math.PI));
