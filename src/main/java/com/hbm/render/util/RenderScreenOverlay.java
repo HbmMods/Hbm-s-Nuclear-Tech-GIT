@@ -1,5 +1,7 @@
 package com.hbm.render.util;
 
+import java.util.Locale;
+
 import org.lwjgl.opengl.GL11;
 import org.lwjgl.opengl.GL12;
 
@@ -7,12 +9,21 @@ import com.hbm.config.ClientConfig;
 import com.hbm.config.GeneralConfig;
 import com.hbm.config.MobConfig;
 import com.hbm.extprop.HbmPlayerProps;
+import com.hbm.handler.HbmKeybinds;
 import com.hbm.interfaces.Spaghetti;
 import com.hbm.interfaces.Untested;
+import com.hbm.items.ModItems;
+import com.hbm.items.armor.jetpack.JetpackModular;
+import com.hbm.items.armor.jetpack.JetpackModular.JetpackMode;
+import com.hbm.items.armor.jetpack.JetpackPart.EnumJetpackPart;
 import com.hbm.items.weapon.sedna.Crosshair;
+import com.hbm.items.weapon.sedna.factory.XFactoryJetpack;
 import com.hbm.items.weapon.sedna.impl.ItemGunStinger;
+import com.hbm.items.weapon.sedna.mags.IMagazine;
 import com.hbm.lib.RefStrings;
 import com.hbm.util.Clock;
+import com.hbm.util.Vec3NT;
+import com.hbm.util.i18n.I18nUtil;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.FontRenderer;
@@ -22,6 +33,7 @@ import net.minecraft.client.renderer.OpenGlHelper;
 import net.minecraft.client.renderer.RenderHelper;
 import net.minecraft.client.renderer.Tessellator;
 import net.minecraft.client.renderer.entity.RenderItem;
+import net.minecraft.client.settings.GameSettings;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.ResourceLocation;
@@ -347,6 +359,148 @@ public class RenderScreenOverlay {
 		GL11.glEnable(GL11.GL_DEPTH_TEST);
 		GL11.glEnable(GL11.GL_ALPHA_TEST);
 		GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+		GL11.glPopMatrix();
+	}
+	
+	public static void renderJetpackHUD(ScaledResolution res, Gui gui, ItemStack jetpack) {
+
+		GL11.glPushMatrix();
+		int x = ClientConfig.JETPACK_HUD_OFFSET_VERTICAL.get();
+		int y = ClientConfig.JETPACK_HUD_OFFSET_HORIZONTAL.get();
+		
+		Minecraft mc = Minecraft.getMinecraft();
+		EntityPlayer player = mc.thePlayer;
+		FontRenderer font = mc.fontRenderer;
+		HbmPlayerProps props = HbmPlayerProps.getData(player);
+		
+		int yOff = 4;
+		int inset = 4;
+		int colorFont = 0xb0b0b0;
+		int colorBG = 0xff404040;
+		int colorFrame = 0xff000000;
+		int lineHeight = 10; // height for lines with just text
+		int iconHeight = 18; // height for lines with item icons
+		int sepHeight = 2; // height for separator lines
+		int postIconInset = 22;
+		int width = 120;
+		
+		int modeCount = 0;
+		
+		for(JetpackMode mode : JetpackMode.values()) {
+			if(JetpackModular.supportsMode(jetpack, mode)) {
+				modeCount++;
+				String name = I18nUtil.resolveKey("jetpack." + mode.name().toLowerCase(Locale.US));
+				int length = font.getStringWidth(name) + 10;
+				if(width < length) width = length;
+			}
+		}
+		
+		double scale = ClientConfig.JETPACK_HUD_SCALE.get();
+		if(scale <= 0.01) scale = 0.01D;
+		
+		EnumJetpackPart tank = JetpackModular.getInstalledTank(jetpack);
+		
+		IMagazine mag = null;
+		EnumJetpackPart wings = JetpackModular.getInstalledFlightModel(jetpack);
+		if(wings == EnumJetpackPart.WINGS_LMG) mag = XFactoryJetpack.MAG_LMG;
+		if(wings == EnumJetpackPart.WINGS_HMG) mag = XFactoryJetpack.MAG_HMG;
+		if(wings == EnumJetpackPart.WINGS_LASER) mag = XFactoryJetpack.MAG_LASER;
+		if(wings == EnumJetpackPart.WINGS_ROCKET) mag = XFactoryJetpack.MAG_ROCKET;
+		
+		int height = lineHeight * (4 + modeCount) + sepHeight + 8;
+		if(tank != null && tank.tankType != null) height += iconHeight + sepHeight;
+		if(mag != null) height += iconHeight + sepHeight;
+
+		if(ClientConfig.JETPACK_HUD_MIRROR_HORIZONTALLY.get())
+			x = (int) ((res.getScaledWidth() / scale) - x - width);
+		if(ClientConfig.JETPACK_HUD_MIRROR_VERTICALLY.get())
+			y = (int) ((res.getScaledHeight() / scale) - y - height);
+		
+		GL11.glScaled(scale, scale, 1);
+
+		gui.drawRect(x, y, x + width, y + height, colorBG);
+		gui.drawRect(x + 1, y + 1, x + 2, y + height - 1, colorFrame);
+		gui.drawRect(x + width - 2, y + 1, x + width - 1, y + height - 1, colorFrame);
+		gui.drawRect(x + 1, y + 1, x + width - 1, y + 2, colorFrame);
+		gui.drawRect(x + 1, y + height - 2, x + width - 1, y + height - 1, colorFrame);
+		
+		Vec3NT vec = new Vec3NT(player.posX - player.prevPosX, player.posY - player.prevPosY, player.posZ - player.prevPosZ);
+
+		String enabledDisabled = props.enableBackpack ? "Jetpack Enabled" : "Jetpack Disabled";
+		String toggleKeybind = "[" + GameSettings.getKeyDisplayString(HbmKeybinds.jetpackKey.getKeyCode()) + "]";
+		
+		String throttleDown = "[" + GameSettings.getKeyDisplayString(HbmKeybinds.jetpackThrottleDown.getKeyCode()) + "]";
+		String throttleUp = "[" + GameSettings.getKeyDisplayString(HbmKeybinds.jetpackThrottleUp.getKeyCode()) + "]";
+		
+		String speed = "Speed:";
+		String vel = ((int) Math.round(vec.lengthVector() * 20 * 100)) / 100D + "";
+		if(vel.charAt(vel.length() - 3) != '.') vel += "0";
+		int velOffset = vel.length() < 5 ? 12 : vel.length() < 6 ? 6 : 0;
+		vel += " m/s";
+		
+		String availableModes = "Jetpack Modes";
+		String cycleKeybind = "[" + GameSettings.getKeyDisplayString(HbmKeybinds.jetpackCycleKey.getKeyCode()) + "]";
+
+		font.drawStringWithShadow(toggleKeybind, x + inset, y + yOff, colorFont);
+		font.drawStringWithShadow(enabledDisabled, x + inset + font.getStringWidth(toggleKeybind) + 4, y + yOff, props.enableBackpack ? 0x00ff00 : 0xff0000);
+		yOff += lineHeight;
+		
+		font.drawStringWithShadow(throttleDown, x + inset, y + yOff, colorFont);
+		int throttleStart = x + inset + font.getStringWidth(throttleDown) + 4;
+		int throttleLength = (int) Math.round(JetpackModular.getThrottle(jetpack) * 40);
+		gui.drawRect(throttleStart, y + yOff, throttleStart + 40, y + yOff + 7, 0xff000000);
+		gui.drawRect(throttleStart, y + yOff, throttleStart + throttleLength, y + yOff + 7, 0xffffffff);
+		font.drawStringWithShadow(throttleUp, x + inset + font.getStringWidth(throttleDown) + 8 + 40, y + yOff, colorFont);
+		yOff += lineHeight;
+		
+		font.drawStringWithShadow(speed, x + inset, y + yOff, colorFont);
+		font.drawStringWithShadow(vel, x + inset + velOffset + font.getStringWidth(speed) + 4, y + yOff, 0xffffff);
+		yOff += lineHeight + sepHeight;
+		
+		gui.drawRect(x + 1, y + yOff - 2, x + width - 1, y + yOff - 1, colorFrame);
+		
+		if(mag != null) {
+	
+			GL11.glDisable(GL11.GL_BLEND);
+			GL11.glEnable(GL12.GL_RESCALE_NORMAL);
+			RenderHelper.enableGUIStandardItemLighting();
+			itemRenderer.renderItemAndEffectIntoGUI(font, mc.getTextureManager(), mag.getIconForHUD(jetpack, player), x + inset, y + yOff);
+			RenderHelper.disableStandardItemLighting();
+			GL11.glDisable(GL12.GL_RESCALE_NORMAL);
+			
+			font.drawStringWithShadow(mag.reportAmmoStateForHUD(jetpack, player), x + inset + postIconInset, y + yOff + 9 - font.FONT_HEIGHT / 2, mag.getAmount(jetpack, player.inventory) > 0 ? 0xffffff : 0xff0000);
+			
+			yOff += iconHeight + sepHeight;
+			gui.drawRect(x + 1, y + yOff - 3, x + width - 1, y + yOff - 2, colorFrame);
+		}
+		
+		if(tank != null && tank.tankType != null) {
+	
+			GL11.glDisable(GL11.GL_BLEND);
+			GL11.glEnable(GL12.GL_RESCALE_NORMAL);
+			RenderHelper.enableGUIStandardItemLighting();
+			itemRenderer.renderItemAndEffectIntoGUI(font, mc.getTextureManager(), new ItemStack(ModItems.canister_full, 1, tank.tankType.getID()), x + inset, y + yOff - 1);
+			RenderHelper.disableStandardItemLighting();
+			GL11.glDisable(GL12.GL_RESCALE_NORMAL);
+			
+			int percent = (int) Math.round(JetpackModular.getFuel(jetpack) * 100D / JetpackModular.getMaxFuel(jetpack));
+			font.drawStringWithShadow(percent + "%", x + inset + postIconInset, y + yOff + 8 - font.FONT_HEIGHT / 2, percent > 25 ? 0x00ff00 : percent > 10 ? 0xffff00 : 0xff0000);
+			
+			yOff += iconHeight + sepHeight;
+			gui.drawRect(x + 1, y + yOff - 3, x + width - 1, y + yOff - 2, colorFrame);
+		}
+
+		font.drawStringWithShadow(cycleKeybind, x + inset, y + yOff, colorFont);
+		font.drawStringWithShadow(availableModes, x + inset + font.getStringWidth(cycleKeybind) + 4, y + yOff, 0xff8000);
+		yOff += lineHeight;
+		
+		for(JetpackMode mode : JetpackMode.values()) {
+			if(JetpackModular.supportsMode(jetpack, mode)) {
+				String name = I18nUtil.resolveKey("jetpack." + mode.name().toLowerCase(Locale.US));
+				font.drawStringWithShadow(name, x + inset, y + yOff, JetpackModular.getMode(jetpack) == mode ? 0xffff00 : 0xffffff);
+				yOff += lineHeight;
+			}
+		}
 		GL11.glPopMatrix();
 	}
 }

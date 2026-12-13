@@ -34,6 +34,9 @@ public class HbmKeybinds {
 	public static KeyBinding calculatorKey = new KeyBinding(category + ".calculator", Keyboard.KEY_N, category);
 	public static KeyBinding jetpackKey = new KeyBinding(category + ".toggleBack", Keyboard.KEY_C, category);
 	public static KeyBinding jetpackCycleKey = new KeyBinding(category + ".cycleJetpack", Keyboard.KEY_F, category);
+	public static KeyBinding jetpackThrottleUp = new KeyBinding(category + ".throttleUp", Keyboard.KEY_UP, category);
+	public static KeyBinding jetpackThrottleDown = new KeyBinding(category + ".cycleJetpack", Keyboard.KEY_DOWN, category);
+	public static KeyBinding jetpackFireKey = new KeyBinding(category + ".fireJetpack", -100, category);
 	public static KeyBinding magnetKey = new KeyBinding(category + ".toggleMagnet", Keyboard.KEY_Z, category);
 	public static KeyBinding hudKey = new KeyBinding(category + ".toggleHUD", Keyboard.KEY_V, category);
 	public static KeyBinding dashKey = new KeyBinding(category + ".dash", Keyboard.KEY_LSHIFT, category);
@@ -61,6 +64,8 @@ public class HbmKeybinds {
 		ClientRegistry.registerKeyBinding(calculatorKey);
 		ClientRegistry.registerKeyBinding(jetpackKey);
 		ClientRegistry.registerKeyBinding(jetpackCycleKey);
+		ClientRegistry.registerKeyBinding(jetpackThrottleUp);
+		ClientRegistry.registerKeyBinding(jetpackThrottleDown);
 		ClientRegistry.registerKeyBinding(magnetKey);
 		ClientRegistry.registerKeyBinding(hudKey);
 		ClientRegistry.registerKeyBinding(dashKey);
@@ -241,6 +246,9 @@ public class HbmKeybinds {
 		GUN_SECONDARY,
 		GUN_TERTIARY,
 		RELOAD,
-		CYCLE_JETPACK
+		CYCLE_JETPACK,
+		THROTTLE_UP_JETPACK,
+		THROTTLE_DOWN_JETPACK,
+		GUN_JETPACK
 	}
 }

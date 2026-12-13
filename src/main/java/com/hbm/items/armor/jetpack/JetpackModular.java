@@ -11,10 +11,7 @@ import com.hbm.inventory.fluid.FluidType;
 import com.hbm.items.armor.ItemArmorMod;
 import com.hbm.items.armor.jetpack.JetpackPart.EnumJetpackPart;
 import com.hbm.items.weapon.sedna.factory.XFactoryJetpack;
-import com.hbm.main.MainRegistry;
 import com.hbm.main.NTMSounds;
-import com.hbm.packet.PacketDispatcher;
-import com.hbm.packet.toclient.PlayerInformPacket;
 import com.hbm.render.item.ItemRenderBase;
 import com.hbm.render.model.ModelJetpackModular;
 import com.hbm.render.tileentity.IItemRendererProvider;
@@ -34,6 +31,7 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.util.EnumChatFormatting;
+import net.minecraft.util.MathHelper;
 import net.minecraft.world.World;
 import net.minecraftforge.client.IItemRenderer;
 import net.minecraftforge.client.event.RenderPlayerEvent;
@@ -44,6 +42,7 @@ public class JetpackModular extends ItemArmorMod implements IItemRendererProvide
 	public static final String KEY_MODE = "mode";
 	public static final String KEY_COOLDOWN = "cooldown";
 	public static final String KEY_SHOTSFIRED = "shotsfired";
+	public static final String KEY_THROTTLE = "throttle";
 
 	public JetpackModular() {
 		super(ArmorModHandler.plate_only, false, true, false, false);
@@ -67,7 +66,7 @@ public class JetpackModular extends ItemArmorMod implements IItemRendererProvide
 		props.wasFlying = false;
 		props.jetpackPowered = false;
 		
-		if("HbMinecraft".equals(player.getCommandSenderName())) this.setFuel(stack, 10_000);
+		if("HbMinecraft".equals(player.getCommandSenderName())) this.setFuel(stack, (int) (this.getMaxFuel(stack) * 0.95));
 		
 		int cooldown = getCooldown(stack);
 		if(cooldown > 1) setCooldown(stack, cooldown - 1);
@@ -93,25 +92,30 @@ public class JetpackModular extends ItemArmorMod implements IItemRendererProvide
 		
 		if(!world.isRemote) {
 			
-			if(props.getKeyPressed(EnumKeybind.GUN_PRIMARY) && cooldown <= 1) {
+			if(props.getKeyPressed(EnumKeybind.GUN_JETPACK) && cooldown <= 1) {
 				if(!player.onGround && !player.capabilities.isFlying) this.onFireKeyHeld(player, stack);
 			}
 			if(props.getKeyPressed(EnumKeybind.RELOAD) && player.onGround) {
 				this.onReload(player, stack);
 			}
+			
+			if(props.getKeyPressed(EnumKeybind.THROTTLE_UP_JETPACK)) this.setThrottle(stack, this.getThrottle(stack) + 1D / 60D);
+			if(props.getKeyPressed(EnumKeybind.THROTTLE_DOWN_JETPACK)) this.setThrottle(stack, this.getThrottle(stack) - 1D / 60D);
 		}
+		
+		double throttle = getThrottle(stack);
 		
 		EnumJetpackPart tank =  this.getInstalledTank(stack);
 		EnumJetpackPart thruster = this.getInstalledThruster(stack);
 		
 		boolean hasFuel = hasFuel(stack);
-		boolean useUpFuel = mode.flightModel.handleFlight(world, player, stack, hasFuel, props.isJetpackActive(), thruster != null ? thruster.velocity : 0, tank != null ? tank.velocity : 0);
+		boolean useUpFuel = mode.flightModel.handleFlight(world, player, stack, hasFuel, props.isJetpackActive() && throttle > 0, thruster != null ? thruster.velocity * throttle : 0, tank != null ? tank.velocity : 0);
 
 		if(mode == JetpackMode.GLIDE) useUpFuel = false;
 		
 		props.jetpackPowered = hasFuel && useUpFuel;
 		
-		if(useUpFuel && hasFuel) {
+		if(useUpFuel && hasFuel && throttle > 0) {
 			this.setFuel(stack, this.getFuel(stack) - this.getFuelConsumption(stack));
 		}
 		
@@ -199,7 +203,7 @@ public class JetpackModular extends ItemArmorMod implements IItemRendererProvide
 	public static int getFuelConsumption(ItemStack stack) {
 		EnumJetpackPart thruster = getInstalledThruster(stack);
 		if(thruster == null) return 0;
-		return (int) Math.ceil(1_000 * thruster.fuelUsageMult);
+		return (int) Math.ceil(1_000 * thruster.fuelUsageMult * getThrottle(stack));
 	}
 	
 	public static boolean hasFuel(ItemStack stack) {
@@ -286,12 +290,13 @@ public class JetpackModular extends ItemArmorMod implements IItemRendererProvide
 	}
 	
 	public static boolean supportsMode(ItemStack jetpack, JetpackMode mode) {
+		boolean hasThrust = getInstalledThruster(jetpack) != null && getInstalledTank(jetpack) != null;
 		EnumJetpackPart flightModel = getInstalledFlightModel(jetpack);
-		if(mode == JetpackMode.STABILIZER_HOVER)	return flightModel == EnumJetpackPart.STABILIZER;
-		if(mode == JetpackMode.STABILIZER)			return flightModel == EnumJetpackPart.STABILIZER;
-		if(mode == JetpackMode.POWERED_GLIDER)		return flightModel != null && flightModel.isWings();
+		if(mode == JetpackMode.STABILIZER_HOVER)	return hasThrust && flightModel == EnumJetpackPart.STABILIZER;
+		if(mode == JetpackMode.STABILIZER)			return hasThrust && flightModel == EnumJetpackPart.STABILIZER;
+		if(mode == JetpackMode.POWERED_GLIDER)		return hasThrust && flightModel != null && flightModel.isWings();
 		if(mode == JetpackMode.GLIDE)				return flightModel != null && flightModel.isWings();
-		return true;
+		return hasThrust;
 	}
 	
 	public static JetpackMode getMode(ItemStack stack) {
@@ -324,6 +329,17 @@ public class JetpackModular extends ItemArmorMod implements IItemRendererProvide
 		stack.stackTagCompound.setInteger(KEY_SHOTSFIRED, cooldown);
 	}
 	
+	public static double getThrottle(ItemStack stack) {
+		if(!stack.hasTagCompound()) return 1D;
+		return 1D - stack.stackTagCompound.getDouble(KEY_THROTTLE);
+	}
+	
+	public static void setThrottle(ItemStack stack, double throttle) {
+		throttle = MathHelper.clamp_double(throttle, 0D, 1D);
+		if(!stack.hasTagCompound()) stack.stackTagCompound = new NBTTagCompound();
+		stack.stackTagCompound.setDouble(KEY_THROTTLE, 1D - throttle);
+	}
+	
 	public static void cycleMode(EntityPlayerMP player, ItemStack stack) {
 		
 		int modeIndex = getMode(stack).ordinal();
@@ -332,7 +348,6 @@ public class JetpackModular extends ItemArmorMod implements IItemRendererProvide
 			JetpackMode nextMode = EnumUtil.grabEnumSafely(JetpackMode.class, modeIndex);
 			if(supportsMode(stack, nextMode)) {
 				setMode(stack, nextMode);
-				PacketDispatcher.wrapper.sendTo(new PlayerInformPacket(EnumChatFormatting.YELLOW + "Jetpack mode: " + nextMode.name(), MainRegistry.proxy.ID_JETPACK, 3000), player);
 				return;
 			}
 		}
@@ -341,11 +356,7 @@ public class JetpackModular extends ItemArmorMod implements IItemRendererProvide
 	public static void onCycleKeybind(EntityPlayerMP player) {
 		
 		ItemStack jetpack = JetpackPart.getWornJetpack(player);
-		
-		if(jetpack == null) {
-			PacketDispatcher.wrapper.sendTo(new PlayerInformPacket(EnumChatFormatting.RED + "No jetpack equipped.", MainRegistry.proxy.ID_JETPACK, 3000), player);
-			return;
-		}
+		if(jetpack == null) return;
 		
 		cycleMode(player, jetpack);
 	}

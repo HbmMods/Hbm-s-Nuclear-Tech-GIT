@@ -4970,6 +4970,13 @@ itemGroup.tabTemplate=NTM Templates
 itemGroup.tabTest=Nuclear Tech Mod Test Tab
 itemGroup.tabWeapon=NTM Weapons and Turrets
 
+jetpack.tilt_controls=Tilt Controls
+jetpack.tilt_hover=Tilt Controls (Hover)
+jetpack.stabilizer_hover=Stabilized Flight (Hover)
+jetpack.stabilizer=Stabilized Flight
+jetpack.powered_glider=Powered Glide
+jetpack.glide=Unpowered Glide
+
 pa.idle=Idle
 pa.idle.desc=Idle
 pa.running=Running

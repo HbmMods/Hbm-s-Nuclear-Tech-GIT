@@ -1979,26 +1979,29 @@ public class ClientProxy extends ServerProxy {
 	public boolean getIsKeyPressed(EnumKeybind key) {
 
 		switch(key){
-		case JETPACK:			return Minecraft.getMinecraft().gameSettings.keyBindJump.getIsKeyPressed();
-		case TOGGLE_JETPACK:	return HbmKeybinds.jetpackKey.getIsKeyPressed();
-		case CYCLE_JETPACK:		return HbmKeybinds.jetpackCycleKey.getIsKeyPressed();
-		case TOGGLE_MAGNET:		return HbmKeybinds.magnetKey.getIsKeyPressed();
-		case TOGGLE_HEAD:		return HbmKeybinds.hudKey.getIsKeyPressed();
-		case RELOAD:			return HbmKeybinds.reloadKey.getIsKeyPressed();
-		case DASH:				return HbmKeybinds.dashKey.getIsKeyPressed();
-		case TRAIN:				return HbmKeybinds.trainKey.getIsKeyPressed();
-		case CRANE_UP:			return HbmKeybinds.craneUpKey.getIsKeyPressed();
-		case CRANE_DOWN:		return HbmKeybinds.craneDownKey.getIsKeyPressed();
-		case CRANE_LEFT:		return HbmKeybinds.craneLeftKey.getIsKeyPressed();
-		case CRANE_RIGHT:		return HbmKeybinds.craneRightKey.getIsKeyPressed();
-		case CRANE_LOAD:		return HbmKeybinds.craneLoadKey.getIsKeyPressed();
-		case ABILITY_CYCLE:		return HbmKeybinds.abilityCycle.getIsKeyPressed();
-		case ABILITY_ALT:		return HbmKeybinds.abilityAlt.getIsKeyPressed();
-		case TOOL_ALT:			return HbmKeybinds.copyToolAlt.getIsKeyPressed();
-		case TOOL_CTRL:			return HbmKeybinds.copyToolCtrl.getIsKeyPressed();
-		case GUN_PRIMARY:		return HbmKeybinds.gunPrimaryKey.getIsKeyPressed();
-		case GUN_SECONDARY:		return HbmKeybinds.gunSecondaryKey.getIsKeyPressed();
-		case GUN_TERTIARY:		return HbmKeybinds.gunTertiaryKey.getIsKeyPressed();
+		case JETPACK:				return Minecraft.getMinecraft().gameSettings.keyBindJump.getIsKeyPressed();
+		case TOGGLE_JETPACK:		return HbmKeybinds.jetpackKey.getIsKeyPressed();
+		case THROTTLE_UP_JETPACK:	return HbmKeybinds.jetpackThrottleUp.getIsKeyPressed();
+		case THROTTLE_DOWN_JETPACK:	return HbmKeybinds.jetpackThrottleDown.getIsKeyPressed();
+		case CYCLE_JETPACK:			return HbmKeybinds.jetpackCycleKey.getIsKeyPressed();
+		case GUN_JETPACK:			return HbmKeybinds.jetpackFireKey.getIsKeyPressed();
+		case TOGGLE_MAGNET:			return HbmKeybinds.magnetKey.getIsKeyPressed();
+		case TOGGLE_HEAD:			return HbmKeybinds.hudKey.getIsKeyPressed();
+		case RELOAD:				return HbmKeybinds.reloadKey.getIsKeyPressed();
+		case DASH:					return HbmKeybinds.dashKey.getIsKeyPressed();
+		case TRAIN:					return HbmKeybinds.trainKey.getIsKeyPressed();
+		case CRANE_UP:				return HbmKeybinds.craneUpKey.getIsKeyPressed();
+		case CRANE_DOWN:			return HbmKeybinds.craneDownKey.getIsKeyPressed();
+		case CRANE_LEFT:			return HbmKeybinds.craneLeftKey.getIsKeyPressed();
+		case CRANE_RIGHT:			return HbmKeybinds.craneRightKey.getIsKeyPressed();
+		case CRANE_LOAD:			return HbmKeybinds.craneLoadKey.getIsKeyPressed();
+		case ABILITY_CYCLE:			return HbmKeybinds.abilityCycle.getIsKeyPressed();
+		case ABILITY_ALT:			return HbmKeybinds.abilityAlt.getIsKeyPressed();
+		case TOOL_ALT:				return HbmKeybinds.copyToolAlt.getIsKeyPressed();
+		case TOOL_CTRL:				return HbmKeybinds.copyToolCtrl.getIsKeyPressed();
+		case GUN_PRIMARY:			return HbmKeybinds.gunPrimaryKey.getIsKeyPressed();
+		case GUN_SECONDARY:			return HbmKeybinds.gunSecondaryKey.getIsKeyPressed();
+		case GUN_TERTIARY:			return HbmKeybinds.gunTertiaryKey.getIsKeyPressed();
 		}
 
 		return false;

@@ -18,6 +18,11 @@ public class ClientConfig extends RunningConfig {
 	public static ConfigWrapper<Integer> INFO_OFFSET_HORIZONTAL =			new ConfigWrapper(0);
 	public static ConfigWrapper<Integer> INFO_OFFSET_VERTICAL =				new ConfigWrapper(0);
 	public static ConfigWrapper<Integer> INFO_POSITION =					new ConfigWrapper(0);
+	public static ConfigWrapper<Integer> JETPACK_HUD_OFFSET_HORIZONTAL =	new ConfigWrapper(5);
+	public static ConfigWrapper<Integer> JETPACK_HUD_OFFSET_VERTICAL =		new ConfigWrapper(5);
+	public static ConfigWrapper<Boolean> JETPACK_HUD_MIRROR_HORIZONTALLY =	new ConfigWrapper(true);
+	public static ConfigWrapper<Boolean> JETPACK_HUD_MIRROR_VERTICALLY =	new ConfigWrapper(true);
+	public static ConfigWrapper<Double> JETPACK_HUD_SCALE =					new ConfigWrapper(0.75D);
 	public static ConfigWrapper<Boolean> GUN_ANIMS_LEGACY =					new ConfigWrapper(false);
 	public static ConfigWrapper<Boolean> GUN_MODEL_FOV =					new ConfigWrapper(false);
 	public static ConfigWrapper<Boolean> GUN_VISUAL_RECOIL =				new ConfigWrapper(true);
@@ -46,6 +51,11 @@ public class ClientConfig extends RunningConfig {
 		configMap.put("INFO_OFFSET_HORIZONTAL", INFO_OFFSET_HORIZONTAL);
 		configMap.put("INFO_OFFSET_VERTICAL", INFO_OFFSET_VERTICAL);
 		configMap.put("INFO_POSITION", INFO_POSITION);
+		configMap.put("JETPACK_HUD_OFFSET_HORIZONTAL", JETPACK_HUD_OFFSET_HORIZONTAL);
+		configMap.put("JETPACK_HUD_OFFSET_VERTICAL", JETPACK_HUD_OFFSET_VERTICAL);
+		configMap.put("JETPACK_HUD_MIRROR_HORIZONTALLY", JETPACK_HUD_MIRROR_HORIZONTALLY);
+		configMap.put("JETPACK_HUD_MIRROR_VERTICALLY", JETPACK_HUD_MIRROR_VERTICALLY);
+		configMap.put("JETPACK_HUD_SCALE", JETPACK_HUD_SCALE);
 		configMap.put("GUN_ANIMS_LEGACY", GUN_ANIMS_LEGACY);
 		configMap.put("GUN_MODEL_FOV", GUN_MODEL_FOV);
 		configMap.put("GUN_VISUAL_RECOIL", GUN_VISUAL_RECOIL);
