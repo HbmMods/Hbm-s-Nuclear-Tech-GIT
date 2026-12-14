@@ -16,6 +16,11 @@
   * This feature can be toggled with the `ROR_ALLOW_PING` server config
 * Updated the ZIRNOX GUI
 * Updated all DFC core recipes, they are now made in the plasma forge and their cost now more closely reflects their tier
+* Supply crates now use configurable loot pools instead of hardcoded lists
+  * Certain pools like machine and hazard crate pools have been updated, with many irrelevant items being cut
+  * Red crates no longer spawn every item in their pool, only three random ones
+  * Jungle dungeons still drop mainly gold ingots and crystals, but also vending machine tokens, cracked keys, alexandrite and certain red room items
+  * Starmetal ammo crate drop chances have been changed
 
 ## Fixed
 * Fixed chicago pile QMAW
