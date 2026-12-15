@@ -93,6 +93,7 @@ public class NTMSounds {
 	public static final String GUN_GO_GO_GADGET_FUCK_EVERYTHING_IN_THIS_GENERAL_DIRECTION = "hbm:alarm.trainHorn";
 	public static final String GUN_SOLDIER_TF2_BOAT_EXE_WAV_MP3 = "hbm:weapon.boat";
 	public static final String GUN_MINI_NUKE_EXPLOSION = "hbm:weapon.mukeExplosion";
+	public static final String GUN_BOMB_WHISTLE = "hbm:entity.bombWhistle";
 	
 	/// TURRETS ///
 	public static final String TURRET_50BMG = "hbm:turret.chekhov_fire";

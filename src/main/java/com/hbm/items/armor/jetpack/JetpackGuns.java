@@ -139,4 +139,35 @@ public class JetpackGuns {
 		player.worldObj.playSoundEffect(player.posX, player.posY, player.posZ, NTMSounds.GUN_ROCKET_FLAME, 5F, 0.9F + player.getRNG().nextFloat() * 0.2F);
 		JetpackModular.setCooldown(jetpack, 10);
 	}
+
+	public static void fireBomb(EntityPlayer player, ItemStack jetpack) {
+		
+		BulletConfig cfg = (BulletConfig) XFactoryJetpack.MAG_BOMB.getType(jetpack, player.inventory);
+		int amount = XFactoryJetpack.MAG_BOMB.getAmount(jetpack, player.inventory);
+		
+		if(amount <= 0 || cfg == null) return;
+		
+		double pitch = getPitch(player);
+		double playerYaw = -player.rotationYaw;
+		
+		Vec3NT vec = new Vec3NT(1.5, 0, 0);
+		vec.rotateAroundYDeg(playerYaw);
+		
+		int i = amount % 2 == 0 ? 1 : -1;
+		double fow = 3D;
+		double fuckwitCompensator = 0.6D;
+
+		for(int j = 0; j < cfg.projectilesMin; j++) {
+			EntityBulletBaseMK4 proj = new EntityBulletBaseMK4(player.worldObj, cfg, 250, 0, (float) -Math.toRadians(playerYaw), (float) Math.toRadians(pitch));
+			proj.motionX = player.motionX * fuckwitCompensator;
+			proj.motionY = player.motionY * fuckwitCompensator - j * 0.075; // make hives spread out
+			proj.motionZ = player.motionZ * fuckwitCompensator;
+			proj.setPosition(player.posX + vec.xCoord * i + proj.motionX * fow, player.posY + vec.yCoord * i + 0.75 + proj.motionY * fow, player.posZ + vec.zCoord * i + proj.motionZ * fow);
+			player.worldObj.spawnEntityInWorld(proj);
+		}
+		
+		XFactoryJetpack.MAG_BOMB.useUpAmmo(jetpack, player.inventory, 1);
+		player.worldObj.playSoundEffect(player.posX, player.posY, player.posZ, NTMSounds.GUN_BOMB_WHISTLE, 15F, 0.9F + player.getRNG().nextFloat() * 0.2F);
+		JetpackModular.setCooldown(jetpack, 20);
+	}
 }

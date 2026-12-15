@@ -71,6 +71,16 @@ public class JetpackModular extends ItemArmorMod implements IItemRendererProvide
 		int cooldown = getCooldown(stack);
 		if(cooldown > 1) setCooldown(stack, cooldown - 1);
 		
+		if(!world.isRemote) {
+			
+			if(props.getKeyPressed(EnumKeybind.RELOAD) && player.onGround) {
+				this.onReload(player, stack);
+			}
+			
+			if(props.getKeyPressed(EnumKeybind.THROTTLE_UP_JETPACK)) this.setThrottle(stack, this.getThrottle(stack) + 1D / 60D);
+			if(props.getKeyPressed(EnumKeybind.THROTTLE_DOWN_JETPACK)) this.setThrottle(stack, this.getThrottle(stack) - 1D / 60D);
+		}
+		
 		if(player.ridingEntity != null) return;
 		
 		JetpackMode mode = this.getMode(stack);
@@ -90,17 +100,8 @@ public class JetpackModular extends ItemArmorMod implements IItemRendererProvide
 		
 		ArmorUtil.resetFlightTime(player);
 		
-		if(!world.isRemote) {
-			
-			if(props.getKeyPressed(EnumKeybind.GUN_JETPACK) && cooldown <= 1) {
-				if(!player.onGround && !player.capabilities.isFlying) this.onFireKeyHeld(player, stack);
-			}
-			if(props.getKeyPressed(EnumKeybind.RELOAD) && player.onGround) {
-				this.onReload(player, stack);
-			}
-			
-			if(props.getKeyPressed(EnumKeybind.THROTTLE_UP_JETPACK)) this.setThrottle(stack, this.getThrottle(stack) + 1D / 60D);
-			if(props.getKeyPressed(EnumKeybind.THROTTLE_DOWN_JETPACK)) this.setThrottle(stack, this.getThrottle(stack) - 1D / 60D);
+		if(!world.isRemote && props.getKeyPressed(EnumKeybind.GUN_JETPACK) && cooldown <= 1) {
+			if(!player.onGround && !player.capabilities.isFlying) this.onFireKeyHeld(player, stack);
 		}
 		
 		double throttle = getThrottle(stack);
@@ -164,6 +165,7 @@ public class JetpackModular extends ItemArmorMod implements IItemRendererProvide
 		if(isPartInstalled(stack, EnumJetpackPart.WINGS_HMG)) return EnumJetpackPart.WINGS_HMG;
 		if(isPartInstalled(stack, EnumJetpackPart.WINGS_LASER)) return EnumJetpackPart.WINGS_LASER;
 		if(isPartInstalled(stack, EnumJetpackPart.WINGS_ROCKET)) return EnumJetpackPart.WINGS_ROCKET;
+		if(isPartInstalled(stack, EnumJetpackPart.WINGS_BOMB)) return EnumJetpackPart.WINGS_BOMB;
 		return null;
 	}
 	
@@ -372,14 +374,22 @@ public class JetpackModular extends ItemArmorMod implements IItemRendererProvide
 		if(wings == EnumJetpackPart.WINGS_HMG) JetpackGuns.fireHMG(player, jetpack);
 		if(wings == EnumJetpackPart.WINGS_LASER) JetpackGuns.fireLaser(player, jetpack);
 		if(wings == EnumJetpackPart.WINGS_ROCKET) JetpackGuns.fireRocket(player, jetpack);
+		if(wings == EnumJetpackPart.WINGS_BOMB) JetpackGuns.fireBomb(player, jetpack);
 	}
 	
 	public static void onReload(EntityPlayer player, ItemStack jetpack) {
 		if(!player.onGround) return; // can't reload mid-air
 		
-		if(XFactoryJetpack.MAG_ROCKET.canReload(jetpack, player.inventory)) {
+		EnumJetpackPart wings = getInstalledFlightModel(jetpack);
+		
+		if(wings == EnumJetpackPart.WINGS_ROCKET && XFactoryJetpack.MAG_ROCKET.canReload(jetpack, player.inventory)) {
 			XFactoryJetpack.MAG_ROCKET.reloadAction(jetpack, player.inventory);
 			player.worldObj.playSoundEffect(player.posX, player.posY, player.posZ, NTMSounds.GUN_CANISTER_INSERT, 1F, 1F);
+		}
+		
+		if(wings == EnumJetpackPart.WINGS_BOMB && XFactoryJetpack.MAG_BOMB.canReload(jetpack, player.inventory)) {
+			XFactoryJetpack.MAG_BOMB.reloadAction(jetpack, player.inventory);
+			player.worldObj.playSoundEffect(player.posX, player.posY, player.posZ, NTMSounds.GUN_MAG_INSERT, 1F, 0.85F);
 		}
 	}
 }

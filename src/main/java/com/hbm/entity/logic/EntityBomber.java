@@ -6,6 +6,7 @@ import com.hbm.entity.projectile.EntityBoxcar;
 import com.hbm.explosion.ExplosionChaos;
 import com.hbm.interfaces.NotableComments;
 import com.hbm.main.MainRegistry;
+import com.hbm.main.NTMSounds;
 import com.hbm.sound.AudioWrapper;
 
 import net.minecraft.nbt.NBTTagCompound;
@@ -78,7 +79,7 @@ public class EntityBomber extends EntityPlaneBase {
 				ExplosionChaos.spawnPoisonCloud(worldObj, this.posX, worldObj.getHeightValue((int) this.posX, (int) this.posZ) + 2, this.posZ, 10, 1, 2);
 			
 			} else {
-				worldObj.playSoundEffect((double) (posX + 0.5F), (double) (posY + 0.5F), (double) (posZ + 0.5F), "hbm:entity.bombWhistle", 10.0F, 0.9F + rand.nextFloat() * 0.2F);
+				worldObj.playSoundEffect((double) (posX + 0.5F), (double) (posY + 0.5F), (double) (posZ + 0.5F), NTMSounds.GUN_BOMB_WHISTLE, 10.0F, 0.9F + rand.nextFloat() * 0.2F);
 				EntityBombletZeta zeta = new EntityBombletZeta(worldObj);
 				zeta.rotation();
 				zeta.type = type;

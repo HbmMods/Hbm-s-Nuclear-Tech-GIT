@@ -43,7 +43,8 @@ public class JetpackPart extends ItemEnumMulti implements IItemRendererProvider 
 		WINGS_LMG(true),
 		WINGS_HMG(true),
 		WINGS_LASER(true),
-		WINGS_ROCKET(true);
+		WINGS_ROCKET(true),
+		WINGS_BOMB(true);
 		
 		public FluidType tankType;
 		/** In µB */
@@ -238,6 +239,27 @@ public class JetpackPart extends ItemEnumMulti implements IItemRendererProvider 
 					GL11.glTranslated(-3, 5, 0);
 					GL11.glScaled(0.6875, 0.6875, 0.6875);
 					renderWings(extension, ResourceManager.jetpack_rocket, "RocketLeft", "RocketRight");
+					break;
+				case WINGS_BOMB:
+					GL11.glTranslated(-4, 5, 0);
+					GL11.glScaled(0.625, 0.625, 0.625);
+					renderWings(extension, ResourceManager.jetpack_bomb, "BombLeft", "BombRight");
+					double bScale = 3;
+					GL11.glPushMatrix();
+					GL11.glTranslated(-extension + 23, 3, -3);
+					GL11.glRotated(90, 1, 0, 0);
+					GL11.glScaled(bScale, bScale, bScale);
+					Minecraft.getMinecraft().getTextureManager().bindTexture(ResourceManager.fatman_mininuke_tex);
+					ResourceManager.fatman.renderPart("MiniNuke");
+					GL11.glPopMatrix();
+
+					GL11.glPushMatrix();
+					GL11.glTranslated(extension - 23, 3, -3);
+					GL11.glRotated(90, 1, 0, 0);
+					GL11.glScaled(bScale, bScale, bScale);
+					Minecraft.getMinecraft().getTextureManager().bindTexture(ResourceManager.fatman_mininuke_tex);
+					ResourceManager.fatman.renderPart("MiniNuke");
+					GL11.glPopMatrix();
 					break;
 				}
 				texMan.bindTexture(ResourceManager.jetpack_base); ResourceManager.jetpack_universal.renderPart("Base");

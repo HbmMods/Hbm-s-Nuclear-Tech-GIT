@@ -406,6 +406,7 @@ public class RenderScreenOverlay {
 		if(wings == EnumJetpackPart.WINGS_HMG) mag = XFactoryJetpack.MAG_HMG;
 		if(wings == EnumJetpackPart.WINGS_LASER) mag = XFactoryJetpack.MAG_LASER;
 		if(wings == EnumJetpackPart.WINGS_ROCKET) mag = XFactoryJetpack.MAG_ROCKET;
+		if(wings == EnumJetpackPart.WINGS_BOMB) mag = XFactoryJetpack.MAG_BOMB;
 		
 		int height = lineHeight * (4 + modeCount) + sepHeight + 8;
 		if(tank != null && tank.tankType != null) height += iconHeight + sepHeight;

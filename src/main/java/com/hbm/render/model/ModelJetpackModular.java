@@ -10,11 +10,13 @@ import com.hbm.items.ModItems;
 import com.hbm.items.armor.jetpack.JetpackModular;
 import com.hbm.items.armor.jetpack.JetpackModular.JetpackMode;
 import com.hbm.items.armor.jetpack.JetpackPart.EnumJetpackPart;
+import com.hbm.items.weapon.sedna.factory.XFactoryJetpack;
 import com.hbm.main.ModEventHandlerClient;
 import com.hbm.main.ResourceManager;
 import com.hbm.render.loader.ModelRendererObj;
 import com.hbm.util.Vec3NT;
 
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.OpenGlHelper;
 import net.minecraft.client.renderer.Tessellator;
 import net.minecraft.entity.Entity;
@@ -173,6 +175,34 @@ public class ModelJetpackModular extends ModelArmorBase {
 		if(flightModel == EnumJetpackPart.WINGS_ROCKET) {
 			double extension = inSlot ? 12 : wings * 12;
 			renderWings(extension, ResourceManager.jetpack_rocket, "RocketLeft", "RocketRight");
+		}
+		
+		if(flightModel == EnumJetpackPart.WINGS_BOMB) {
+			double extension = inSlot ? 12 : wings * 12;
+			renderWings(extension, ResourceManager.jetpack_bomb, "BombLeft", "BombRight");
+			
+			int amount = inSlot ? 2 : XFactoryJetpack.MAG_BOMB.getAmount(stack, null);
+			double bScale = 3;
+			
+			if(amount >= 2) {
+				GL11.glPushMatrix();
+				GL11.glTranslated(-extension + 23, 3, -3);
+				GL11.glRotated(90, 1, 0, 0);
+				GL11.glScaled(bScale, bScale, bScale);
+				Minecraft.getMinecraft().getTextureManager().bindTexture(ResourceManager.fatman_mininuke_tex);
+				ResourceManager.fatman.renderPart("MiniNuke");
+				GL11.glPopMatrix();
+			}
+
+			if(amount >= 1) {
+				GL11.glPushMatrix();
+				GL11.glTranslated(extension - 23, 3, -3);
+				GL11.glRotated(90, 1, 0, 0);
+				GL11.glScaled(bScale, bScale, bScale);
+				Minecraft.getMinecraft().getTextureManager().bindTexture(ResourceManager.fatman_mininuke_tex);
+				ResourceManager.fatman.renderPart("MiniNuke");
+				GL11.glPopMatrix();
+			}
 		}
 
 		GL11.glShadeModel(GL11.GL_FLAT);
