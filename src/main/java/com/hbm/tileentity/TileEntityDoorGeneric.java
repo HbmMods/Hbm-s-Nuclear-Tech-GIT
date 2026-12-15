@@ -13,6 +13,9 @@ import com.hbm.sound.AudioWrapper;
 import com.hbm.tileentity.machine.TileEntityLockableBase;
 import com.hbm.util.fauxpointtwelve.BlockPos;
 import com.hbm.util.fauxpointtwelve.Rotation;
+import api.hbm.redstoneoverradio.IRORInteractive;
+import api.hbm.redstoneoverradio.IRORValueProvider;
+import api.hbm.redstoneoverradio.RORFunctionException;
 
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
@@ -22,7 +25,7 @@ import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.util.AxisAlignedBB;
 import net.minecraftforge.common.util.ForgeDirection;
 
-public class TileEntityDoorGeneric extends TileEntityLockableBase {
+public class TileEntityDoorGeneric extends TileEntityLockableBase implements IRORInteractive, IRORValueProvider {
 
 	public static final byte STATE_CLOSED =		0;
 	public static final byte STATE_OPEN =		1;
@@ -191,6 +194,41 @@ public class TileEntityDoorGeneric extends TileEntityLockableBase {
 			audio2.stopSound();
 			audio2 = null;
 		}
+	}
+
+	
+	@Override
+	public String[] getFunctionInfo() {
+		return new String[] {
+			PREFIX_VALUE + "state",
+			PREFIX_FUNCTION + "toggle",
+			PREFIX_FUNCTION + "setopen" + NAME_SEPARATOR + "open",
+		};
+	}
+
+	@Override
+	public String provideRORValue(String name) {
+		if ((PREFIX_VALUE + "state").equals(name))
+			return "" + state;
+
+		return null;
+	}
+
+	@Override
+	public String runRORFunction(String name, String[] params) {
+		if ((PREFIX_FUNCTION + "toggle").equals(name)) {
+			tryToggle(-1);
+		} else if ((PREFIX_FUNCTION + "setopen").equals(name)) {
+			if (params.length == 1) {
+				if (IRORInteractive.parseBool(params[0])) {
+					open();
+				} else {
+					close();
+				}
+			}
+		}
+
+		return null;
 	}
 
 	public DoorDecl getDoorType() {
