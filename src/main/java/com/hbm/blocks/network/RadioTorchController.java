@@ -7,6 +7,7 @@ import com.hbm.blocks.ILookOverlay;
 import com.hbm.inventory.gui.GUIScreenRadioTorchController;
 import com.hbm.tileentity.network.TileEntityRadioTorchController;
 import com.hbm.util.Compat;
+import com.hbm.blocks.BlockDummyable;
 import com.hbm.util.i18n.I18nUtil;
 
 import api.hbm.redstoneoverradio.IRORInteractive;
@@ -33,7 +34,21 @@ public class RadioTorchController extends RadioTorchBase {
 
 	@Override
 	public boolean canBlockStay(World world, int x, int y, int z, ForgeDirection dir, Block b) {
-		TileEntity tile = Compat.getTileStandard(world, x - dir.offsetX, y - dir.offsetY, z - dir.offsetZ);
+		int tx = x - dir.offsetX;
+		int ty = y - dir.offsetY;
+		int tz = z - dir.offsetZ;
+
+		Block block = world.getBlock(tx, ty, tz);
+		if(block instanceof BlockDummyable) {
+			int[] core = ((BlockDummyable) block).findCore(world, tx, ty, tz);
+			if(core != null) {
+				tx = core[0];
+				ty = core[1];
+				tz = core[2];
+			}
+		}
+
+		TileEntity tile = Compat.getTileStandard(world, tx, ty, tz);
 		return tile instanceof IRORInteractive;
 	}
 
