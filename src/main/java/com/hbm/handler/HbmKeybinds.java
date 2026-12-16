@@ -35,7 +35,7 @@ public class HbmKeybinds {
 	public static KeyBinding jetpackKey = new KeyBinding(category + ".toggleBack", Keyboard.KEY_C, category);
 	public static KeyBinding jetpackCycleKey = new KeyBinding(category + ".cycleJetpack", Keyboard.KEY_F, category);
 	public static KeyBinding jetpackThrottleUp = new KeyBinding(category + ".throttleUp", Keyboard.KEY_UP, category);
-	public static KeyBinding jetpackThrottleDown = new KeyBinding(category + ".cycleJetpack", Keyboard.KEY_DOWN, category);
+	public static KeyBinding jetpackThrottleDown = new KeyBinding(category + ".throttleDown", Keyboard.KEY_DOWN, category);
 	public static KeyBinding jetpackFireKey = new KeyBinding(category + ".fireJetpack", -100, category);
 	public static KeyBinding magnetKey = new KeyBinding(category + ".toggleMagnet", Keyboard.KEY_Z, category);
 	public static KeyBinding hudKey = new KeyBinding(category + ".toggleHUD", Keyboard.KEY_V, category);

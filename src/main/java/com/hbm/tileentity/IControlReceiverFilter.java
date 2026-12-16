@@ -73,7 +73,7 @@ public interface IControlReceiverFilter extends IControlReceiver, ICopiable {
 		int listSize = items.tagCount();
 		if(listSize > 0) {
 			int count = 0;
-
+			
 			for (int i = getFilterSlots()[0]; i < getFilterSlots()[1]; i++) {
 				if (i < listSize) {
 					NBTTagCompound slotNBT = items.getCompoundTagAt(count);
@@ -81,6 +81,11 @@ public interface IControlReceiverFilter extends IControlReceiver, ICopiable {
 					ItemStack loadedStack = ItemStack.loadItemStackFromNBT(slotNBT);
 					//whether the filter info came from a router
 					boolean router = nbt.hasKey("modes") && slot > index * 5 && slot < index * + 5;
+					
+					// needs another range check because we iterate over the range correctly, but then modify the index to potentially clip outside that range....
+					// what the fuck?
+					int targetSlot = slot + getFilterSlots()[0];
+					if(targetSlot < getFilterSlots()[0] || targetSlot >= getFilterSlots()[1]) continue;
 
 					if (loadedStack != null && index < listSize && (slot < getFilterSlots()[1] || router)) {
 						inv.setInventorySlotContents(slot + getFilterSlots()[0], ItemStack.loadItemStackFromNBT(slotNBT));

@@ -2,6 +2,7 @@ package com.hbm.items.armor;
 
 import java.util.List;
 
+import com.hbm.config.ServerConfig;
 import com.hbm.handler.ArmorModHandler;
 import com.hbm.util.BobMathUtil;
 
@@ -134,7 +135,7 @@ public class ArmorFSBPowered extends ArmorFSB implements IBatteryItem {
 
 		super.onArmorTick(world, player, itemStack);
 
-		if(this.drain > 0 && ArmorFSB.hasFSBArmor(player) && !player.capabilities.isCreativeMode) {
+		if(this.drain > 0 && ServerConfig.ARMOR_PASSIVE_DRAIN.get() && ArmorFSB.hasFSBArmor(player) && !player.capabilities.isCreativeMode) {
 			this.dischargeBattery(itemStack, drain);
 		}
 	}

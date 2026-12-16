@@ -21,6 +21,7 @@
   * Red crates no longer spawn every item in their pool, only three random ones
   * Jungle dungeons still drop mainly gold ingots and crystals, but also vending machine tokens, cracked keys, alexandrite and certain red room items
   * Starmetal ammo crate drop chances have been changed
+* Power armor passive power drain can now be toggled via the `ARMOR_PASSIVE_DRAIN` server config
 
 ## Fixed
 * Fixed chicago pile QMAW
@@ -30,3 +31,4 @@
 * Fixed overlay rendering on the gauge blocks
 * Fixed gamebreaking issues causing crashes, world corruption, bluescreens and electrical grid failures where the pneumatic storage access terminal had a missplleing
 * Fixed drone crate fluid mode. Again.
+* Fixed an exploit allowing filter slots

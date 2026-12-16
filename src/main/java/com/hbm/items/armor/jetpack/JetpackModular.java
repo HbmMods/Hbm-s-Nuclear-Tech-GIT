@@ -8,6 +8,7 @@ import com.hbm.extprop.HbmPlayerProps;
 import com.hbm.handler.ArmorModHandler;
 import com.hbm.handler.HbmKeybinds.EnumKeybind;
 import com.hbm.inventory.fluid.FluidType;
+import com.hbm.items.ModItems;
 import com.hbm.items.armor.ItemArmorMod;
 import com.hbm.items.armor.jetpack.JetpackPart.EnumJetpackPart;
 import com.hbm.items.weapon.sedna.factory.XFactoryJetpack;
@@ -18,10 +19,12 @@ import com.hbm.render.tileentity.IItemRendererProvider;
 import com.hbm.util.ArmorUtil;
 import com.hbm.util.EnumUtil;
 import com.hbm.util.Vec3NT;
+import com.hbm.util.i18n.I18nUtil;
 
 import api.hbm.fluidmk2.IFillableItem;
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.ModelBiped;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLivingBase;
@@ -57,6 +60,38 @@ public class JetpackModular extends ItemArmorMod implements IItemRendererProvide
 				
 		onArmorTick(entity.worldObj, (EntityPlayer)entity, jetpack);
 		ArmorModHandler.applyMod(armor, jetpack);
+	}
+	
+	@Override
+	public ItemStack onItemRightClick(ItemStack stack, World world, EntityPlayer player) {
+		
+		if(!player.isSneaking()) {
+			int i = 3 - 1;
+			ItemStack currentArmor = player.getCurrentArmor(i);
+	
+			if(currentArmor == null) {
+				player.setCurrentItemOrArmor(i + 1, stack.copy());
+				stack.stackSize = 0;
+			}
+		} else if(!world.isRemote) {
+			
+			boolean[] parts = this.getInstalledParts(stack);
+			
+			for(int i = 0; i < parts.length; i++) {
+				boolean installed = parts[i];
+				if(!installed) continue;
+				EnumJetpackPart part = EnumJetpackPart.values()[i];
+				ItemStack partItem = new ItemStack(ModItems.jetpack_part, 1, part.ordinal());
+				if(!player.inventory.addItemStackToInventory(partItem)) {
+					player.entityDropItem(partItem, 0F);
+				}
+				this.togglePart(stack, part, false);
+			}
+			
+			player.inventoryContainer.detectAndSendChanges();
+		}
+
+		return stack;
 	}
 
 	@Override
@@ -260,7 +295,20 @@ public class JetpackModular extends ItemArmorMod implements IItemRendererProvide
 		EnumJetpackPart tank = getInstalledTank(stack);
 		if(tank != null) {
 			list.add(EnumChatFormatting.AQUA + tank.tankType.getLocalizedName() + ": " + (int) Math.floor(this.getFuel(stack) / 1000D) + "mB / " + this.getMaxFuel(stack) / 1000 + "mB");
-			list.add("");
+		}
+		
+		boolean[] parts = this.getInstalledParts(stack);
+		
+		for(int i = 0; i < parts.length; i++) {
+			boolean installed = parts[i];
+			if(!installed) continue;
+			EnumJetpackPart part = EnumJetpackPart.values()[i];
+			ItemStack partItem = new ItemStack(ModItems.jetpack_part, 1, part.ordinal());
+			list.add(EnumChatFormatting.RED + "- " + partItem.getDisplayName());
+		}
+		
+		for(String loc : I18nUtil.autoBreakWithParagraphs(Minecraft.getMinecraft().fontRenderer, I18nUtil.resolveKey(this.getUnlocalizedName(stack) + ".desc"), I18nUtil.STANDARD_AUTOBREAK)) {
+			list.add(EnumChatFormatting.YELLOW + loc);
 		}
 		super.addInformation(stack, player, list, bool);
 	}
