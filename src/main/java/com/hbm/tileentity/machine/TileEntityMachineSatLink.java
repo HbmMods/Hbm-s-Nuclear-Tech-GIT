@@ -270,7 +270,7 @@ public class TileEntityMachineSatLink extends TileEntityTickingBase implements I
 		return new Object[] { provideRORValue(PREFIX_VALUE + "type") };
 	}
 
-	@Callback(direct = true, limit = 4, doc = "function(command: string) -- Transmits a command to the satellite")
+	@Callback(direct = false, limit = 4, doc = "function(command: string) -- Transmits a command to the satellite")
 	@Optional.Method(modid = "OpenComputers")
 	public Object[] send(Context context, Arguments args) {
 		// would be easier to just trick it into thinking it ran a RoR function
