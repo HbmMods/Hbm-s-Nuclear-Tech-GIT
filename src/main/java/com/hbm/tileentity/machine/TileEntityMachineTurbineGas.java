@@ -644,10 +644,10 @@ public class TileEntityMachineTurbineGas extends TileEntityMachinePolluting impl
 	@Callback(direct = true, limit = 4)
 	@Optional.Method(modid = "OpenComputers")
 	public Object[] setThrottle(Context context, Arguments args) {
-		double input = args.checkInteger(0) * 60D / 100D;
+		int input = args.checkInteger(0);
 		if (input < 0 || input > 100)
 			return new Object[] {null, "Input out of range."};
-		powerSliderPos = (int) (input);
+		powerSliderPos = (int) (input * 60D / 100D);
 		return new Object[] {true};
 	}
 
