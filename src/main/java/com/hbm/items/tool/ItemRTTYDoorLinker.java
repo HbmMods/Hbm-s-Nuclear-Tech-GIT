@@ -2,16 +2,14 @@ package com.hbm.items.tool;
 
 import java.util.List;
 
-import com.hbm.blocks.BlockDummyable;
-import com.hbm.blocks.generic.BlockDoorGeneric;
 import com.hbm.inventory.gui.GUIScreenDoorLinker;
 import com.hbm.items.IItemControlReceiver;
 import com.hbm.main.MainRegistry;
 import com.hbm.tileentity.IGUIProvider;
 import com.hbm.tileentity.TileEntityDoorGeneric;
+import com.hbm.util.CompatExternal;
 import com.hbm.util.i18n.I18nUtil;
 
-import net.minecraft.block.Block;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.inventory.Container;
 import net.minecraft.item.Item;
@@ -39,26 +37,14 @@ public class ItemRTTYDoorLinker extends Item implements IItemControlReceiver, IG
 	public boolean onItemUse(ItemStack stack, EntityPlayer player, World world, int x, int y, int z, int side, float fX, float fY, float fZ) {
 		if(!player.isSneaking()) return false;
 
-		Block block = world.getBlock(x, y, z);
-		if(!(block instanceof BlockDoorGeneric)) return false;
-
-		int[] core = ((BlockDummyable) block).findCore(world, x, y, z);
-		if(core == null) return false;
-
-		TileEntity te = world.getTileEntity(core[0], core[1], core[2]);
-		if(!(te instanceof TileEntityDoorGeneric)) return false;
-
 		if(world.isRemote) return true;
+
+		TileEntity te = CompatExternal.getCoreFromPos(world, x, y, z);
+		if(!(te instanceof TileEntityDoorGeneric)) return false;
 
 		TileEntityDoorGeneric door = (TileEntityDoorGeneric) te;
 		NBTTagCompound tag = stack.hasTagCompound() ? stack.stackTagCompound : new NBTTagCompound();
-		door.rorChannelControl = tag.getString(KEY_CHANNEL_CONTROL);
-		door.rorChannelState = tag.getString(KEY_CHANNEL_STATE);
-		door.rorPollingControl = tag.getBoolean(KEY_POLLING_CONTROL);
-		door.rorPollingState = tag.getBoolean(KEY_POLLING_STATE);
-		door.rorLastTransmittedValue = null;
-		door.rorLastUpdate = 0;
-		door.markDirty();
+		door.linkROR(tag.getString(KEY_CHANNEL_CONTROL), tag.getString(KEY_CHANNEL_STATE), tag.getBoolean(KEY_POLLING_CONTROL), tag.getBoolean(KEY_POLLING_STATE));
 
 		ChatComponentTranslation msg = new ChatComponentTranslation("item.rtty_door_linker.installed");
 		msg.getChatStyle().setColor(EnumChatFormatting.GREEN);

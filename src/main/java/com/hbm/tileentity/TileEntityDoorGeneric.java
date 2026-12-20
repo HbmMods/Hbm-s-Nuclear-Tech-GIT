@@ -50,6 +50,11 @@ public class TileEntityDoorGeneric extends TileEntityLockableBase implements IRO
 	public long rorLastUpdate = 0;
 	public String rorLastTransmittedValue;
 
+	// The last control signal, and whether it was still being received last tick. Needed to tell new signals from repeated ones.
+	private String rorLastReceivedValue = "";
+	private boolean rorIsContunuedReceivedValue = false;
+	private int rorGracePeriod = 0;
+
 	public Set<BlockPos> activatedBlocks = new HashSet<>(4);
 
 	private AudioWrapper audio;
@@ -177,24 +182,7 @@ public class TileEntityDoorGeneric extends TileEntityLockableBase implements IRO
 				redstonePower = 0;
 			}
 
-			if(!rorChannelControl.isEmpty()) {
-				RTTYSystem.RTTYChannel chan = RTTYSystem.listen(worldObj, rorChannelControl);
-				boolean fresh = chan != null && chan.timeStamp != -1 && chan.timeStamp > rorLastUpdate;
-				boolean current = chan != null && chan.timeStamp != -1 && chan.timeStamp >= worldObj.getTotalWorldTime() - 1;
-				if(fresh || (rorPollingControl && current)) {
-					rorLastUpdate = chan.timeStamp;
-					if(!isLocked() && chan.signal instanceof String) {
-						String signal = (String) chan.signal;
-						try {
-							String command = IRORInteractive.getCommand(signal);
-							if(fresh || !"toggle".equals(command)) { // it just oscelates if i dont do this so here
-								runRORFunction(PREFIX_FUNCTION + command, IRORInteractive.getParams(signal));
-							}
-						} catch(RORFunctionException ignored) {
-						}
-					}
-				}
-			}
+			if(!rorChannelControl.isEmpty()) receiveRORSignal();
 
 			if(!rorChannelState.isEmpty()) {
 				String value = provideRORValue(PREFIX_VALUE + "state");
@@ -233,6 +221,51 @@ public class TileEntityDoorGeneric extends TileEntityLockableBase implements IRO
 	}
 
 	
+	// Empty channels mean unused
+	public void linkROR(String channelControl, String channelState, boolean pollingControl, boolean pollingState) {
+		this.rorChannelControl = channelControl;
+		this.rorChannelState = channelState;
+		this.rorPollingControl = pollingControl;
+		this.rorPollingState = pollingState;
+
+		this.rorLastTransmittedValue = null;
+		this.rorLastUpdate = 0;
+		this.rorLastReceivedValue = "";
+		this.rorIsContunuedReceivedValue = false;
+		this.markDirty();
+	}
+
+	private void receiveRORSignal() {
+		if(rorGracePeriod > 0) rorGracePeriod--;
+
+		RTTYSystem.RTTYChannel chan = RTTYSystem.listen(worldObj, rorChannelControl);
+		boolean live = chan != null && chan.timeStamp >= worldObj.getTotalWorldTime() - 1;
+
+		// this includes the last signal that was sent while the door was unloaded
+		if(chan != null && chan.signal != null && chan.timeStamp > rorLastUpdate) {
+			String signal = chan.signal.toString();
+			rorLastUpdate = chan.timeStamp;
+
+			if("ping".equalsIgnoreCase(signal) || "pong".equalsIgnoreCase(signal)) return;
+
+			// senders set to polling repeat the same signal every tick, only the first one counts
+			boolean isNew = !rorIsContunuedReceivedValue || !signal.equals(rorLastReceivedValue);
+			if(isNew || rorIsContunuedReceivedValue != live) markDirty();
+			rorLastReceivedValue = signal;
+			rorIsContunuedReceivedValue = live;
+
+			if(isNew && !isLocked()) {
+				try {
+					runRORFunction(PREFIX_FUNCTION + IRORInteractive.getCommand(signal), IRORInteractive.getParams(signal));
+				} catch(RORFunctionException ex) { }
+			}
+
+		} else if(rorIsContunuedReceivedValue && !live && rorGracePeriod <= 0) {
+			rorIsContunuedReceivedValue = false;
+			markDirty();
+		}
+	}
+
 	@Override
 	public String[] getFunctionInfo() {
 		return new String[] {
@@ -452,6 +485,9 @@ public class TileEntityDoorGeneric extends TileEntityLockableBase implements IRO
 		this.rorPollingState = tag.getBoolean("rorPollS");
 		this.rorLastTransmittedValue = null;
 		this.rorLastUpdate = tag.getLong("rorLastUpdate");
+		this.rorLastReceivedValue = tag.getString("rorLastSignal");
+		this.rorIsContunuedReceivedValue = tag.getBoolean("rorReceiving");
+		this.rorGracePeriod = 40;  // 2 seconds pause before we consider the signal lost
 		NBTTagCompound activatedBlocks = tag.getCompoundTag("activatedBlocks");
 		this.activatedBlocks.clear();
 		for(int i = 0; i < activatedBlocks.func_150296_c().size() / 3; i++) {
@@ -476,6 +512,8 @@ public class TileEntityDoorGeneric extends TileEntityLockableBase implements IRO
 		tag.setBoolean("rorPollC", rorPollingControl);
 		tag.setBoolean("rorPollS", rorPollingState);
 		tag.setLong("rorLastUpdate", rorLastUpdate);
+		tag.setString("rorLastSignal", rorLastReceivedValue);
+		tag.setBoolean("rorReceiving", rorIsContunuedReceivedValue);
 		NBTTagCompound activatedBlocks = new NBTTagCompound();
 		int i = 0;
 		for(BlockPos p : this.activatedBlocks) {
