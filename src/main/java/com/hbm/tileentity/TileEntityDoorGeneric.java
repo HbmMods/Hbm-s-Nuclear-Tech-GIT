@@ -245,8 +245,20 @@ public class TileEntityDoorGeneric extends TileEntityLockableBase implements IRO
 
 	@Override
 	public String provideRORValue(String name) {
-		if ((PREFIX_VALUE + "state").equals(name))
-			return "" + state;
+		if ((PREFIX_VALUE + "state").equals(name)) {
+			switch (state) {
+			case STATE_CLOSED:
+			case STATE_CLOSING:
+				return "0";
+
+			case STATE_OPEN:
+			case STATE_OPENING:
+				return "1";
+
+			default:
+				return null;
+			}
+		}
 
 		return null;
 	}
