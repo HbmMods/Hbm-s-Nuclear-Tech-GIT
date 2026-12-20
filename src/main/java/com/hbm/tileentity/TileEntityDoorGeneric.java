@@ -34,6 +34,8 @@ public class TileEntityDoorGeneric extends TileEntityLockableBase implements IRO
 	public static final byte STATE_CLOSING =	2;
 	public static final byte STATE_OPENING =	3;
 
+	private static final byte ROR_TARGET_NONE = -1;
+
 	//0: closed, 1: open, 2: closing, 3: opening
 	public byte state = STATE_CLOSED;
 	protected DoorDecl doorType;
@@ -54,6 +56,8 @@ public class TileEntityDoorGeneric extends TileEntityLockableBase implements IRO
 	private String rorLastReceivedValue = "";
 	private boolean rorIsContunuedReceivedValue = false;
 	private int rorGracePeriod = 0;
+	// The state requested via RoR which the door hasn't started moving towards yet, either STATE_CLOSED, STATE_OPEN or ROR_TARGET_NONE
+	private byte rorTargetState = ROR_TARGET_NONE;
 
 	public Set<BlockPos> activatedBlocks = new HashSet<>(4);
 
@@ -184,6 +188,13 @@ public class TileEntityDoorGeneric extends TileEntityLockableBase implements IRO
 
 			if(!rorChannelControl.isEmpty()) receiveRORSignal();
 
+			// Commands that arrive while the door is moving have to wait
+			if(rorTargetState != ROR_TARGET_NONE && (state == STATE_CLOSED || state == STATE_OPEN)) {
+				if(state != rorTargetState) state = rorTargetState == STATE_OPEN ? STATE_OPENING : STATE_CLOSING;
+				rorTargetState = ROR_TARGET_NONE;
+				markDirty();
+			}
+
 			if(!rorChannelState.isEmpty()) {
 				String value = provideRORValue(PREFIX_VALUE + "state");
 				if(value != null && (rorPollingState || !value.equals(rorLastTransmittedValue))) {
@@ -232,6 +243,7 @@ public class TileEntityDoorGeneric extends TileEntityLockableBase implements IRO
 		this.rorLastUpdate = 0;
 		this.rorLastReceivedValue = "";
 		this.rorIsContunuedReceivedValue = false;
+		this.rorTargetState = ROR_TARGET_NONE;
 		this.markDirty();
 	}
 
@@ -266,6 +278,18 @@ public class TileEntityDoorGeneric extends TileEntityLockableBase implements IRO
 		}
 	}
 
+	// Whether the door is open, or going to be once it's done with everything that was requested via RoR
+	private boolean isGoingToBeOpen() {
+		if(rorTargetState != ROR_TARGET_NONE) return rorTargetState == STATE_OPEN;
+		return state == STATE_OPEN || state == STATE_OPENING;
+	}
+
+	private void setRORTarget(boolean open) {
+		if(isGoingToBeOpen() == open) return;
+		this.rorTargetState = open ? STATE_OPEN : STATE_CLOSED;
+		this.markDirty();
+	}
+
 	@Override
 	public String[] getFunctionInfo() {
 		return new String[] {
@@ -298,13 +322,9 @@ public class TileEntityDoorGeneric extends TileEntityLockableBase implements IRO
 	@Override
 	public String runRORFunction(String name, String[] params) {
 		if ((PREFIX_FUNCTION + "toggle").equals(name)) {
-			tryToggle(-1);
+			if (!isLocked()) setRORTarget(!isGoingToBeOpen());
 		} else if ((PREFIX_FUNCTION + "setopen").equals(name) && params.length == 1) {
-			if (IRORInteractive.parseBool(params[0])) {
-				open();
-			} else {
-				close();
-			}
+			setRORTarget(IRORInteractive.parseBool(params[0]));
 		}
 
 		return null;
@@ -487,6 +507,7 @@ public class TileEntityDoorGeneric extends TileEntityLockableBase implements IRO
 		this.rorLastUpdate = tag.getLong("rorLastUpdate");
 		this.rorLastReceivedValue = tag.getString("rorLastSignal");
 		this.rorIsContunuedReceivedValue = tag.getBoolean("rorReceiving");
+		this.rorTargetState = tag.hasKey("rorTarget") ? tag.getByte("rorTarget") : ROR_TARGET_NONE;
 		this.rorGracePeriod = 40;  // 2 seconds pause before we consider the signal lost
 		NBTTagCompound activatedBlocks = tag.getCompoundTag("activatedBlocks");
 		this.activatedBlocks.clear();
@@ -514,6 +535,7 @@ public class TileEntityDoorGeneric extends TileEntityLockableBase implements IRO
 		tag.setLong("rorLastUpdate", rorLastUpdate);
 		tag.setString("rorLastSignal", rorLastReceivedValue);
 		tag.setBoolean("rorReceiving", rorIsContunuedReceivedValue);
+		tag.setByte("rorTarget", rorTargetState);
 		NBTTagCompound activatedBlocks = new NBTTagCompound();
 		int i = 0;
 		for(BlockPos p : this.activatedBlocks) {
