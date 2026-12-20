@@ -242,7 +242,7 @@ public class TileEntityDoorGeneric extends TileEntityLockableBase implements IRO
 		this.rorPollingState = pollingState;
 
 		this.rorLastTransmittedValue = null;
-		this.rorLastUpdate = 0;
+		this.rorLastUpdate = worldObj.getTotalWorldTime() - 1; // Ignore whatever was sent before linking
 		this.rorLastReceivedValue = "";
 		this.rorIsContinuedReceivedValue = false;
 		this.rorTargetState = ROR_TARGET_NONE;
