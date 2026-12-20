@@ -24,10 +24,10 @@ import net.minecraft.world.World;
 
 public class ItemRTTYDoorLinker extends Item implements IItemControlReceiver, IGUIProvider {
 	
-	public static final String KEY_CHANNEL_TRANSMIT = "tchan";
-	public static final String KEY_CHANNEL_RECEIVE = "rchan";
-	public static final String KEY_POLLING_TRANSMIT = "tpoll";
-	public static final String KEY_POLLING_RECEIVE = "rpoll";
+	public static final String KEY_CHANNEL_CONTROL = "cchan";
+	public static final String KEY_CHANNEL_STATE = "schan";
+	public static final String KEY_POLLING_CONTROL = "cpoll";
+	public static final String KEY_POLLING_STATE = "spoll";
 
 	@Override
 	public ItemStack onItemRightClick(ItemStack stack, World world, EntityPlayer player) {
@@ -52,12 +52,12 @@ public class ItemRTTYDoorLinker extends Item implements IItemControlReceiver, IG
 
 		TileEntityDoorGeneric door = (TileEntityDoorGeneric) te;
 		NBTTagCompound tag = stack.hasTagCompound() ? stack.stackTagCompound : new NBTTagCompound();
-		door.doorLinkerChannelTransmit = tag.getString(KEY_CHANNEL_TRANSMIT);
-		door.doorLinkerChannelReceive = tag.getString(KEY_CHANNEL_RECEIVE);
-		door.doorLinkerPollingTransmit = tag.getBoolean(KEY_POLLING_TRANSMIT);
-		door.doorLinkerPollingReceive = tag.getBoolean(KEY_POLLING_RECEIVE);
-		door.doorLinkerLastTransmittedValue = null;
-		door.doorLinkerLastRTTYUpdate = 0;
+		door.rorChannelControl = tag.getString(KEY_CHANNEL_CONTROL);
+		door.rorChannelState = tag.getString(KEY_CHANNEL_STATE);
+		door.rorPollingControl = tag.getBoolean(KEY_POLLING_CONTROL);
+		door.rorPollingState = tag.getBoolean(KEY_POLLING_STATE);
+		door.rorLastTransmittedValue = null;
+		door.rorLastUpdate = 0;
 		door.markDirty();
 
 		ChatComponentTranslation msg = new ChatComponentTranslation("item.rtty_door_linker.installed");
@@ -69,8 +69,8 @@ public class ItemRTTYDoorLinker extends Item implements IItemControlReceiver, IG
 
 	@Override
 	public void addInformation(ItemStack stack, EntityPlayer player, List list, boolean bool) {
-		addChannelInfo(stack, list, KEY_CHANNEL_TRANSMIT, "item.rtty_door_linker.transmit");
-		addChannelInfo(stack, list, KEY_CHANNEL_RECEIVE, "item.rtty_door_linker.receive");
+		addChannelInfo(stack, list, KEY_CHANNEL_CONTROL, "item.rtty_door_linker.transmit");
+		addChannelInfo(stack, list, KEY_CHANNEL_STATE, "item.rtty_door_linker.receive");
 	}
 
 	private static void addChannelInfo(ItemStack stack, List list, String nbtKey, String langKey) {
@@ -83,19 +83,19 @@ public class ItemRTTYDoorLinker extends Item implements IItemControlReceiver, IG
 	public void receiveControl(EntityPlayer player, ItemStack stack, NBTTagCompound data) {
 		if(data.hasKey("tchan")) {
 			if(!stack.hasTagCompound()) stack.stackTagCompound = new NBTTagCompound();
-			stack.stackTagCompound.setString(KEY_CHANNEL_TRANSMIT, data.getString(KEY_CHANNEL_TRANSMIT));
+			stack.stackTagCompound.setString(KEY_CHANNEL_CONTROL, data.getString(KEY_CHANNEL_CONTROL));
 		}
 		if(data.hasKey("rchan")) {
 			if(!stack.hasTagCompound()) stack.stackTagCompound = new NBTTagCompound();
-			stack.stackTagCompound.setString(KEY_CHANNEL_RECEIVE, data.getString(KEY_CHANNEL_RECEIVE));
+			stack.stackTagCompound.setString(KEY_CHANNEL_STATE, data.getString(KEY_CHANNEL_STATE));
 		}
 		if(data.hasKey("tpoll")) {
 			if(!stack.hasTagCompound()) stack.stackTagCompound = new NBTTagCompound();
-			stack.stackTagCompound.setBoolean(KEY_POLLING_TRANSMIT, data.getBoolean(KEY_POLLING_TRANSMIT));
+			stack.stackTagCompound.setBoolean(KEY_POLLING_CONTROL, data.getBoolean(KEY_POLLING_CONTROL));
 		}
 		if(data.hasKey("rpoll")) {
 			if(!stack.hasTagCompound()) stack.stackTagCompound = new NBTTagCompound();
-			stack.stackTagCompound.setBoolean(KEY_POLLING_RECEIVE, data.getBoolean(KEY_POLLING_RECEIVE));
+			stack.stackTagCompound.setBoolean(KEY_POLLING_STATE, data.getBoolean(KEY_POLLING_STATE));
 		}
 	}
 

@@ -24,29 +24,29 @@ public class GUIScreenDoorLinker extends GuiScreen {
 
 	private static ResourceLocation texture = new ResourceLocation(RefStrings.MODID + ":textures/gui/machine/gui_rtty_door_linker.png");
 	public ItemStack linker;
-	public String startingChannelTransmit;
-	public String startingChannelReceive;
+	public String startingChannelControl;
+	public String startingChannelState;
 	protected int xSize = 208;
 	protected int ySize = 64;
 	protected int guiLeft;
 	protected int guiTop;
 	
-	protected GuiTextField chanTrans;
-    protected GuiTextField chanRec;
+	protected GuiTextField channelControl;
+    protected GuiTextField channelState;
 
-    protected boolean pollingTrans;
-    protected boolean pollingRec;
+    protected boolean pollingControl;
+    protected boolean pollingState;
 
 	public GUIScreenDoorLinker(ItemStack linker) {
 		this.linker = linker;
 		if(linker != null && linker.hasTagCompound()) {
-			startingChannelTransmit = linker.stackTagCompound.getString(ItemRTTYDoorLinker.KEY_CHANNEL_TRANSMIT);
-			startingChannelReceive = linker.stackTagCompound.getString(ItemRTTYDoorLinker.KEY_CHANNEL_RECEIVE);
-            pollingTrans = linker.stackTagCompound.getBoolean(ItemRTTYDoorLinker.KEY_POLLING_TRANSMIT);
-			pollingRec = linker.stackTagCompound.getBoolean(ItemRTTYDoorLinker.KEY_POLLING_RECEIVE);
+			startingChannelControl = linker.stackTagCompound.getString(ItemRTTYDoorLinker.KEY_CHANNEL_CONTROL);
+			startingChannelState = linker.stackTagCompound.getString(ItemRTTYDoorLinker.KEY_CHANNEL_STATE);
+            pollingControl = linker.stackTagCompound.getBoolean(ItemRTTYDoorLinker.KEY_POLLING_CONTROL);
+			pollingState = linker.stackTagCompound.getBoolean(ItemRTTYDoorLinker.KEY_POLLING_STATE);
         }
-		if(startingChannelTransmit == null) this.startingChannelTransmit = "";
-		if(startingChannelReceive == null) this.startingChannelReceive = "";
+		if(startingChannelControl == null) this.startingChannelControl = "";
+		if(startingChannelState == null) this.startingChannelState = "";
 	}
 
 	@Override
@@ -60,10 +60,10 @@ public class GUIScreenDoorLinker extends GuiScreen {
 		int oX = 4;
 		int oY = 4;
 		
-		chanTrans = new GuiTextField(this.fontRendererObj, guiLeft + 27 + oX, guiTop + 19 + oY, 90 - oX * 2, 14);
-        chanRec = new GuiTextField(this.fontRendererObj, guiLeft + 27 + oX, guiTop + 41 + oY, 90 - oX * 2, 14);
-		GUIScreenRBMKKeyPad.setupTextFieldStandard(chanTrans, GUIScreenRadioTorch.MAX_CHAN_LENGTH, startingChannelTransmit);
-        GUIScreenRBMKKeyPad.setupTextFieldStandard(chanRec, GUIScreenRadioTorch.MAX_CHAN_LENGTH, startingChannelReceive);
+		channelControl = new GuiTextField(this.fontRendererObj, guiLeft + 27 + oX, guiTop + 19 + oY, 90 - oX * 2, 14);
+        channelState = new GuiTextField(this.fontRendererObj, guiLeft + 27 + oX, guiTop + 41 + oY, 90 - oX * 2, 14);
+		GUIScreenRBMKKeyPad.setupTextFieldStandard(channelControl, GUIScreenRadioTorch.MAX_CHAN_LENGTH, startingChannelControl);
+        GUIScreenRBMKKeyPad.setupTextFieldStandard(channelState, GUIScreenRadioTorch.MAX_CHAN_LENGTH, startingChannelState);
 
 	}
 
@@ -81,11 +81,11 @@ public class GUIScreenDoorLinker extends GuiScreen {
 		this.fontRendererObj.drawString(name, this.guiLeft + this.xSize / 2 - this.fontRendererObj.getStringWidth(name) / 2, this.guiTop + 6, 4210752);
 		
 		if(guiLeft + 123 <= x && guiLeft + 123 + 18 > x && guiTop + 17 < y && guiTop + 17 + 18 >= y) {
-			func_146283_a(Arrays.asList(new String[] { pollingTrans ? "Polling" : "State Change" }), x, y);
+			func_146283_a(Arrays.asList(new String[] { pollingControl ? "Polling" : "State Change" }), x, y);
 		}
 
 		if(guiLeft + 123 <= x && guiLeft + 123 + 18 > x && guiTop + 39 < y && guiTop + 39 + 18 >= y) {
-			func_146283_a(Arrays.asList(new String[] { pollingRec ? "Polling" : "State Change" }), x, y);
+			func_146283_a(Arrays.asList(new String[] { pollingState ? "Polling" : "State Change" }), x, y);
 		}
 
 		if(guiLeft + 145 <= x && guiLeft + 145 + 18 > x && guiTop + 17 < y && guiTop + 17 + 18 >= y) {
@@ -107,16 +107,16 @@ public class GUIScreenDoorLinker extends GuiScreen {
 		drawTexturedModalRect(guiLeft, guiTop, 0, 0, xSize, ySize);
 
 
-        if(pollingTrans) {
+        if(pollingControl) {
 			drawTexturedModalRect(guiLeft + 123, guiTop + 17, 0, 64, 18, 18);
 		}
 
-        if(pollingRec) {
+        if(pollingState) {
 			drawTexturedModalRect(guiLeft + 123, guiTop + 39, 0, 64, 18, 18);
 		}
 
-		chanTrans.drawTextBox();
-        chanRec.drawTextBox();
+		channelControl.drawTextBox();
+        channelState.drawTextBox();
 
 	}
 
@@ -127,37 +127,37 @@ public class GUIScreenDoorLinker extends GuiScreen {
 		if(guiLeft + 175 <= x && guiLeft + 175 + 18 > x && guiTop + 29 < y && guiTop + 29 + 18 >= y) {
 			mc.getSoundHandler().playSound(PositionedSoundRecord.func_147674_a(new ResourceLocation("gui.button.press"), 1.0F));
 			NBTTagCompound data = new NBTTagCompound();
-			data.setString(ItemRTTYDoorLinker.KEY_CHANNEL_TRANSMIT, this.chanTrans.getText());
-            data.setString(ItemRTTYDoorLinker.KEY_CHANNEL_RECEIVE, this.chanRec.getText());
+			data.setString(ItemRTTYDoorLinker.KEY_CHANNEL_CONTROL, this.channelControl.getText());
+            data.setString(ItemRTTYDoorLinker.KEY_CHANNEL_STATE, this.channelState.getText());
 			PacketDispatcher.wrapper.sendToServer(new NBTItemControlPacket(data));
 			return;
 		}
 		if(guiLeft + 123 <= x && guiLeft + 123 + 18 > x && guiTop + 17 < y && guiTop + 17 + 18 >= y) {
             mc.getSoundHandler().playSound(PositionedSoundRecord.func_147674_a(new ResourceLocation("gui.button.press"), 1.0F));
 			NBTTagCompound data = new NBTTagCompound();
-			data.setBoolean(ItemRTTYDoorLinker.KEY_POLLING_TRANSMIT, !pollingTrans);
-			pollingTrans = !pollingTrans;
+			data.setBoolean(ItemRTTYDoorLinker.KEY_POLLING_CONTROL, !pollingControl);
+			pollingControl = !pollingControl;
             PacketDispatcher.wrapper.sendToServer(new NBTItemControlPacket(data));
             return;
         }
         if(guiLeft + 123 <= x && guiLeft + 123 + 18 > x && guiTop + 39 < y && guiTop + 39 + 18 >= y) {
             mc.getSoundHandler().playSound(PositionedSoundRecord.func_147674_a(new ResourceLocation("gui.button.press"), 1.0F));
 			NBTTagCompound data = new NBTTagCompound();
-			data.setBoolean(ItemRTTYDoorLinker.KEY_POLLING_RECEIVE, !pollingRec);
-			pollingRec = !pollingRec;
+			data.setBoolean(ItemRTTYDoorLinker.KEY_POLLING_STATE, !pollingState);
+			pollingState = !pollingState;
 			PacketDispatcher.wrapper.sendToServer(new NBTItemControlPacket(data));
             return;
         }
 
-		this.chanTrans.mouseClicked(x, y, b);
-		this.chanRec.mouseClicked(x, y, b);
+		this.channelControl.mouseClicked(x, y, b);
+		this.channelState.mouseClicked(x, y, b);
 
 	}
 
 	@Override
 	protected void keyTyped(char c, int b) {
-		if(this.chanTrans.textboxKeyTyped(c, b)) return;
-        if(this.chanRec.textboxKeyTyped(c, b)) return;
+		if(this.channelControl.textboxKeyTyped(c, b)) return;
+        if(this.channelState.textboxKeyTyped(c, b)) return;
 
 		if(b == 1 || b == this.mc.gameSettings.keyBindInventory.getKeyCode()) {
 			this.mc.thePlayer.closeScreen();

@@ -44,12 +44,12 @@ public class TileEntityDoorGeneric extends TileEntityLockableBase implements IRO
 	public boolean shouldUseBB = false;
 	private byte skinIndex = 0;
 
-	public String doorLinkerChannelTransmit = "";
-	public String doorLinkerChannelReceive = "";
-	public boolean doorLinkerPollingTransmit = false;
-	public boolean doorLinkerPollingReceive = false;
-	public long doorLinkerLastRTTYUpdate = 0;
-	public String doorLinkerLastTransmittedValue;
+	public String rorChannelControl = "";
+	public String rorChannelState = "";
+	public boolean rorPollingControl = false;
+	public boolean rorPollingState = false;
+	public long rorLastUpdate = 0;
+	public String rorLastTransmittedValue;
 
 	public Set<BlockPos> activatedBlocks = new HashSet<>(4);
 
@@ -178,12 +178,12 @@ public class TileEntityDoorGeneric extends TileEntityLockableBase implements IRO
 				redstonePower = 0;
 			}
 
-			if(!doorLinkerChannelReceive.isEmpty()) {
-				RTTYSystem.RTTYChannel chan = RTTYSystem.listen(worldObj, doorLinkerChannelReceive);
-				boolean fresh = chan != null && chan.timeStamp != -1 && chan.timeStamp > doorLinkerLastRTTYUpdate;
+			if(!rorChannelControl.isEmpty()) {
+				RTTYSystem.RTTYChannel chan = RTTYSystem.listen(worldObj, rorChannelControl);
+				boolean fresh = chan != null && chan.timeStamp != -1 && chan.timeStamp > rorLastUpdate;
 				boolean current = chan != null && chan.timeStamp != -1 && chan.timeStamp >= worldObj.getTotalWorldTime() - 1;
-				if(fresh || (doorLinkerPollingReceive && current)) {
-					doorLinkerLastRTTYUpdate = chan.timeStamp;
+				if(fresh || (rorPollingControl && current)) {
+					rorLastUpdate = chan.timeStamp;
 					if(!isLocked() && chan.signal instanceof String) {
 						String signal = (String) chan.signal;
 						try {
@@ -197,11 +197,11 @@ public class TileEntityDoorGeneric extends TileEntityLockableBase implements IRO
 				}
 			}
 
-			if(!doorLinkerChannelTransmit.isEmpty()) {
+			if(!rorChannelState.isEmpty()) {
 				String value = provideRORValue(PREFIX_VALUE + "state");
-				if(value != null && (doorLinkerPollingTransmit || !value.equals(doorLinkerLastTransmittedValue))) {
-					doorLinkerLastTransmittedValue = value;
-					RTTYSystem.broadcast(worldObj, doorLinkerChannelTransmit, value);
+				if(value != null && (rorPollingState || !value.equals(rorLastTransmittedValue))) {
+					rorLastTransmittedValue = value;
+					RTTYSystem.broadcast(worldObj, rorChannelState, value);
 				}
 			}
 		}
@@ -267,13 +267,11 @@ public class TileEntityDoorGeneric extends TileEntityLockableBase implements IRO
 	public String runRORFunction(String name, String[] params) {
 		if ((PREFIX_FUNCTION + "toggle").equals(name)) {
 			tryToggle(-1);
-		} else if ((PREFIX_FUNCTION + "setopen").equals(name)) {
-			if (params.length == 1) {
-				if (IRORInteractive.parseBool(params[0])) {
-					open();
-				} else {
-					close();
-				}
+		} else if ((PREFIX_FUNCTION + "setopen").equals(name) && params.length == 1) {
+			if (IRORInteractive.parseBool(params[0])) {
+				open();
+			} else {
+				close();
 			}
 		}
 
@@ -449,12 +447,12 @@ public class TileEntityDoorGeneric extends TileEntityLockableBase implements IRO
 		this.redstonePower = tag.getInteger("redstoned");
 		this.shouldUseBB = tag.getBoolean("shouldUseBB");
 		this.skinIndex = tag.getByte("skin");
-		this.doorLinkerChannelTransmit = tag.getString("dltchan");
-		this.doorLinkerChannelReceive = tag.getString("dlrchan");
-		this.doorLinkerPollingTransmit = tag.getBoolean("dltpoll");
-		this.doorLinkerPollingReceive = tag.getBoolean("dlrpoll");
-		this.doorLinkerLastTransmittedValue = null;
-		this.doorLinkerLastRTTYUpdate = tag.getLong("dltupdate");
+		this.rorChannelControl = tag.getString("rorChanC");
+		this.rorChannelState = tag.getString("rorChanS");
+		this.rorPollingControl = tag.getBoolean("rorPollC");
+		this.rorPollingState = tag.getBoolean("rorPollS");
+		this.rorLastTransmittedValue = null;
+		this.rorLastUpdate = tag.getLong("rorLastUpdate");
 		NBTTagCompound activatedBlocks = tag.getCompoundTag("activatedBlocks");
 		this.activatedBlocks.clear();
 		for(int i = 0; i < activatedBlocks.func_150296_c().size() / 3; i++) {
@@ -474,11 +472,11 @@ public class TileEntityDoorGeneric extends TileEntityLockableBase implements IRO
 		tag.setBoolean("shouldUseBB", shouldUseBB);
 		if(getDoorType().hasSkins())
 			tag.setByte("skin", skinIndex);
-		tag.setString("dltchan", doorLinkerChannelTransmit);
-		tag.setString("dlrchan", doorLinkerChannelReceive);
-		tag.setBoolean("dltpoll", doorLinkerPollingTransmit);
-		tag.setBoolean("dlrpoll", doorLinkerPollingReceive);
-		tag.setLong("dltupdate", doorLinkerLastRTTYUpdate);
+		tag.setString("rorChanC", rorChannelControl);
+		tag.setString("rorChanS", rorChannelState);
+		tag.setBoolean("rorPollC", rorPollingControl);
+		tag.setBoolean("rorPollS", rorPollingState);
+		tag.setLong("rorLastUpdate", rorLastUpdate);
 		NBTTagCompound activatedBlocks = new NBTTagCompound();
 		int i = 0;
 		for(BlockPos p : this.activatedBlocks) {
