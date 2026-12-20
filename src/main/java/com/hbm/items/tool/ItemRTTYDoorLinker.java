@@ -37,10 +37,10 @@ public class ItemRTTYDoorLinker extends Item implements IItemControlReceiver, IG
 	public boolean onItemUse(ItemStack stack, EntityPlayer player, World world, int x, int y, int z, int side, float fX, float fY, float fZ) {
 		if(!player.isSneaking()) return false;
 
-		if(world.isRemote) return true;
-
 		TileEntity te = CompatExternal.getCoreFromPos(world, x, y, z);
 		if(!(te instanceof TileEntityDoorGeneric)) return false;
+
+		if(world.isRemote) return true;
 
 		TileEntityDoorGeneric door = (TileEntityDoorGeneric) te;
 
