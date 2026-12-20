@@ -263,8 +263,8 @@ public class TileEntityDoorGeneric extends TileEntityLockableBase implements IRO
 		RTTYSystem.RTTYChannel chan = RTTYSystem.listen(worldObj, rorChannelControl);
 		boolean live = chan != null && chan.timeStamp >= worldObj.getTotalWorldTime() - 1;
 
-		// this includes the last signal that was sent while the door was unloaded
-		if(chan != null && chan.signal != null && chan.timeStamp > rorLastUpdate) {
+		// This includes the last signal that was sent while the door was unloaded, unless we're polling, in which case it's already lost
+		if(chan != null && chan.signal != null && chan.timeStamp > rorLastUpdate && (live || !rorPollingControl)) {
 			String signal = chan.signal.toString();
 			rorLastUpdate = chan.timeStamp;
 
@@ -287,6 +287,7 @@ public class TileEntityDoorGeneric extends TileEntityLockableBase implements IRO
 
 		} else if(rorIsContinuedReceivedValue && !live && rorGracePeriod <= 0) {
 			rorIsContinuedReceivedValue = false;
+			if(rorPollingControl) setRORTarget(false);
 			markDirty();
 		}
 	}
