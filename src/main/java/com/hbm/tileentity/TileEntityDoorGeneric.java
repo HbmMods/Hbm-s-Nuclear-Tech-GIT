@@ -54,7 +54,7 @@ public class TileEntityDoorGeneric extends TileEntityLockableBase implements IRO
 
 	// The last control signal, and whether it was still being received last tick. Needed to tell new signals from repeated ones.
 	private String rorLastReceivedValue = "";
-	private boolean rorIsContunuedReceivedValue = false;
+	private boolean rorIsContinuedReceivedValue = false;
 	private int rorGracePeriod = 0;
 	// The state requested via RoR which the door hasn't started moving towards yet, either STATE_CLOSED, STATE_OPEN or ROR_TARGET_NONE
 	private byte rorTargetState = ROR_TARGET_NONE;
@@ -242,7 +242,7 @@ public class TileEntityDoorGeneric extends TileEntityLockableBase implements IRO
 		this.rorLastTransmittedValue = null;
 		this.rorLastUpdate = 0;
 		this.rorLastReceivedValue = "";
-		this.rorIsContunuedReceivedValue = false;
+		this.rorIsContinuedReceivedValue = false;
 		this.rorTargetState = ROR_TARGET_NONE;
 		this.markDirty();
 	}
@@ -261,10 +261,10 @@ public class TileEntityDoorGeneric extends TileEntityLockableBase implements IRO
 			if("ping".equalsIgnoreCase(signal) || "pong".equalsIgnoreCase(signal)) return;
 
 			// senders set to polling repeat the same signal every tick, only the first one counts
-			boolean isNew = !rorIsContunuedReceivedValue || !signal.equals(rorLastReceivedValue);
-			if(isNew || rorIsContunuedReceivedValue != live) markDirty();
+			boolean isNew = !rorIsContinuedReceivedValue || !signal.equals(rorLastReceivedValue);
+			if(isNew || rorIsContinuedReceivedValue != live) markDirty();
 			rorLastReceivedValue = signal;
-			rorIsContunuedReceivedValue = live;
+			rorIsContinuedReceivedValue = live;
 
 			if(isNew && !isLocked()) {
 				try {
@@ -272,8 +272,8 @@ public class TileEntityDoorGeneric extends TileEntityLockableBase implements IRO
 				} catch(RORFunctionException ex) { }
 			}
 
-		} else if(rorIsContunuedReceivedValue && !live && rorGracePeriod <= 0) {
-			rorIsContunuedReceivedValue = false;
+		} else if(rorIsContinuedReceivedValue && !live && rorGracePeriod <= 0) {
+			rorIsContinuedReceivedValue = false;
 			markDirty();
 		}
 	}
@@ -506,7 +506,7 @@ public class TileEntityDoorGeneric extends TileEntityLockableBase implements IRO
 		this.rorLastTransmittedValue = null;
 		this.rorLastUpdate = tag.getLong("rorLastUpdate");
 		this.rorLastReceivedValue = tag.getString("rorLastSignal");
-		this.rorIsContunuedReceivedValue = tag.getBoolean("rorReceiving");
+		this.rorIsContinuedReceivedValue = tag.getBoolean("rorReceiving");
 		this.rorTargetState = tag.hasKey("rorTarget") ? tag.getByte("rorTarget") : ROR_TARGET_NONE;
 		this.rorGracePeriod = 40;  // 2 seconds pause before we consider the signal lost
 		NBTTagCompound activatedBlocks = tag.getCompoundTag("activatedBlocks");
@@ -534,7 +534,7 @@ public class TileEntityDoorGeneric extends TileEntityLockableBase implements IRO
 		tag.setBoolean("rorPollS", rorPollingState);
 		tag.setLong("rorLastUpdate", rorLastUpdate);
 		tag.setString("rorLastSignal", rorLastReceivedValue);
-		tag.setBoolean("rorReceiving", rorIsContunuedReceivedValue);
+		tag.setBoolean("rorReceiving", rorIsContinuedReceivedValue);
 		tag.setByte("rorTarget", rorTargetState);
 		NBTTagCompound activatedBlocks = new NBTTagCompound();
 		int i = 0;
