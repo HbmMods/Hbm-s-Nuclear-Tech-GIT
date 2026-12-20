@@ -103,6 +103,15 @@ public abstract class TileEntityLockableBase extends TileEntityLoadedBase {
 		}
 	}
 
+	public boolean hasKey(EntityPlayer player) {
+		for(ItemStack stack : player.inventory.mainInventory) {
+			if(stack == null) continue;
+			if(stack.getItem() == ModItems.key_red) return true;
+			if(stack.getItem() instanceof ItemKey && stack.hasTagCompound() && ItemKey.getPins(stack) == this.lock) return true;
+		}
+		return false;
+	}
+
 	private boolean tryPick(EntityPlayer player) {
 
 		boolean canPick = false;

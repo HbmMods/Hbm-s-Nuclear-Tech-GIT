@@ -43,14 +43,23 @@ public class ItemRTTYDoorLinker extends Item implements IItemControlReceiver, IG
 		if(!(te instanceof TileEntityDoorGeneric)) return false;
 
 		TileEntityDoorGeneric door = (TileEntityDoorGeneric) te;
+
+		if(door.isLocked() && !door.hasKey(player)) {
+			sendMessage(player, "item.rtty_door_linker.needKey", EnumChatFormatting.RED);
+			return true;
+		}
+
 		NBTTagCompound tag = stack.hasTagCompound() ? stack.stackTagCompound : new NBTTagCompound();
 		door.linkROR(tag.getString(KEY_CHANNEL_CONTROL), tag.getString(KEY_CHANNEL_STATE), tag.getBoolean(KEY_POLLING_CONTROL), tag.getBoolean(KEY_POLLING_STATE));
-
-		ChatComponentTranslation msg = new ChatComponentTranslation("item.rtty_door_linker.installed");
-		msg.getChatStyle().setColor(EnumChatFormatting.GREEN);
-		player.addChatMessage(msg);
+		sendMessage(player, "item.rtty_door_linker.installed", EnumChatFormatting.GREEN);
 
 		return true;
+	}
+
+	private static void sendMessage(EntityPlayer player, String langKey, EnumChatFormatting color) {
+		ChatComponentTranslation msg = new ChatComponentTranslation(langKey);
+		msg.getChatStyle().setColor(color);
+		player.addChatMessage(msg);
 	}
 
 	@Override

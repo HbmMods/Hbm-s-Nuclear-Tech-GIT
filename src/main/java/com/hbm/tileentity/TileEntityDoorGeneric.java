@@ -268,9 +268,9 @@ public class TileEntityDoorGeneric extends TileEntityLockableBase implements IRO
 			rorLastReceivedValue = signal;
 			rorIsContinuedReceivedValue = live;
 
-			if(isNew && !isLocked()) {
+			if(isNew) {
 				try {
-					runRORFunction(PREFIX_FUNCTION + IRORInteractive.getCommand(signal), IRORInteractive.getParams(signal));
+					runDoorCommand(PREFIX_FUNCTION + IRORInteractive.getCommand(signal), IRORInteractive.getParams(signal));
 				} catch(RORFunctionException ex) { }
 			}
 
@@ -323,13 +323,18 @@ public class TileEntityDoorGeneric extends TileEntityLockableBase implements IRO
 
 	@Override
 	public String runRORFunction(String name, String[] params) {
+		// Anyone can place an RoR torch, so unlike a linked channel (which needs a key to set up) they don't get past the lock
+		if(!isLocked()) runDoorCommand(name, params);
+		return null;
+	}
+
+	// Runs the command regardless of locks
+	private void runDoorCommand(String name, String[] params) {
 		if ((PREFIX_FUNCTION + "toggle").equals(name)) {
-			if (!isLocked()) setRORTarget(!isGoingToBeOpen());
+			setRORTarget(!isGoingToBeOpen());
 		} else if ((PREFIX_FUNCTION + "setopen").equals(name) && params.length == 1) {
 			setRORTarget(IRORInteractive.parseBool(params[0]));
 		}
-
-		return null;
 	}
 
 	public DoorDecl getDoorType() {
