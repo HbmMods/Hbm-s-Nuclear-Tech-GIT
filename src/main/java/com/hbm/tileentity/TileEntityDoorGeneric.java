@@ -49,7 +49,6 @@ public class TileEntityDoorGeneric extends TileEntityLockableBase implements IRO
 	public boolean doorLinkerPollingTransmit = false;
 	public boolean doorLinkerPollingReceive = false;
 	public long doorLinkerLastRTTYUpdate = 0;
-	public String doorLinkerPropertyTransmit = "";
 	public String doorLinkerLastTransmittedValue;
 
 	public Set<BlockPos> activatedBlocks = new HashSet<>(4);
@@ -199,13 +198,10 @@ public class TileEntityDoorGeneric extends TileEntityLockableBase implements IRO
 			}
 
 			if(!doorLinkerChannelTransmit.isEmpty()) {
-				String property = doorLinkerPropertyTransmit.trim().toLowerCase(Locale.US);
-				if(!property.isEmpty()) {
-					String value = provideRORValue(PREFIX_VALUE + property);
-					if(value != null && (doorLinkerPollingTransmit || !value.equals(doorLinkerLastTransmittedValue))) {
-						doorLinkerLastTransmittedValue = value;
-						RTTYSystem.broadcast(worldObj, doorLinkerChannelTransmit, value);
-					}
+				String value = provideRORValue(PREFIX_VALUE + "state");
+				if(value != null && (doorLinkerPollingTransmit || !value.equals(doorLinkerLastTransmittedValue))) {
+					doorLinkerLastTransmittedValue = value;
+					RTTYSystem.broadcast(worldObj, doorLinkerChannelTransmit, value);
 				}
 			}
 		}
@@ -445,7 +441,6 @@ public class TileEntityDoorGeneric extends TileEntityLockableBase implements IRO
 		this.doorLinkerChannelReceive = tag.getString("dlrchan");
 		this.doorLinkerPollingTransmit = tag.getBoolean("dltpoll");
 		this.doorLinkerPollingReceive = tag.getBoolean("dlrpoll");
-		this.doorLinkerPropertyTransmit = tag.getString("dltprop");
 		this.doorLinkerLastTransmittedValue = null;
 		this.doorLinkerLastRTTYUpdate = tag.getLong("dltupdate");
 		NBTTagCompound activatedBlocks = tag.getCompoundTag("activatedBlocks");
@@ -471,7 +466,6 @@ public class TileEntityDoorGeneric extends TileEntityLockableBase implements IRO
 		tag.setString("dlrchan", doorLinkerChannelReceive);
 		tag.setBoolean("dltpoll", doorLinkerPollingTransmit);
 		tag.setBoolean("dlrpoll", doorLinkerPollingReceive);
-		tag.setString("dltprop", doorLinkerPropertyTransmit);
 		tag.setLong("dltupdate", doorLinkerLastRTTYUpdate);
 		NBTTagCompound activatedBlocks = new NBTTagCompound();
 		int i = 0;

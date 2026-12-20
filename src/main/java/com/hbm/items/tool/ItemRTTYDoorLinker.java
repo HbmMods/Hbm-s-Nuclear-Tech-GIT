@@ -81,10 +81,6 @@ public class ItemRTTYDoorLinker extends Item implements IItemControlReceiver, IG
 
 	@Override
 	public void receiveControl(EntityPlayer player, ItemStack stack, NBTTagCompound data) {
-		if(data.hasKey("tprop")) {
-			if(!stack.hasTagCompound()) stack.stackTagCompound = new NBTTagCompound();
-			stack.stackTagCompound.setString(KEY_PROPERTY_TRANSMIT, data.getString(KEY_PROPERTY_TRANSMIT));
-		}
 		if(data.hasKey("tchan")) {
 			if(!stack.hasTagCompound()) stack.stackTagCompound = new NBTTagCompound();
 			stack.stackTagCompound.setString(KEY_CHANNEL_TRANSMIT, data.getString(KEY_CHANNEL_TRANSMIT));
