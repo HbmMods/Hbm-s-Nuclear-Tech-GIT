@@ -56,7 +56,7 @@ public class TileEntityDoorGeneric extends TileEntityLockableBase implements IRO
 	private String rorLastReceivedValue = "";
 	private boolean rorIsContinuedReceivedValue = false;
 	private int rorGracePeriod = 0;
-	// The state requested via RoR which the door hasn't started moving towards yet, either STATE_CLOSED, STATE_OPEN or ROR_TARGET_NONE
+	// The state requested via RoR which the door hasn't started moving towards yet. Either STATE_CLOSED, STATE_OPEN or ROR_TARGET_NONE
 	private byte rorTargetState = ROR_TARGET_NONE;
 
 	public Set<BlockPos> activatedBlocks = new HashSet<>(4);
@@ -190,7 +190,9 @@ public class TileEntityDoorGeneric extends TileEntityLockableBase implements IRO
 
 			// Commands that arrive while the door is moving have to wait
 			if(rorTargetState != ROR_TARGET_NONE && (state == STATE_CLOSED || state == STATE_OPEN)) {
-				if(state != rorTargetState) state = rorTargetState == STATE_OPEN ? STATE_OPENING : STATE_CLOSING;
+				// Redstone takes priority over RoR, so powered doors stay open. Locked doors ignore redstone, so it doesn't matter there
+				boolean heldByRedstone = redstonePower > 0 && !isLocked();
+				if(state != rorTargetState && !heldByRedstone) state = rorTargetState == STATE_OPEN ? STATE_OPENING : STATE_CLOSING;
 				rorTargetState = ROR_TARGET_NONE;
 				markDirty();
 			}
