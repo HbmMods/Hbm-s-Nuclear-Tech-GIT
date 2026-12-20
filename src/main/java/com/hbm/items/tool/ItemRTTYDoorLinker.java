@@ -69,8 +69,8 @@ public class ItemRTTYDoorLinker extends Item implements IItemControlReceiver, IG
 
 	@Override
 	public void addInformation(ItemStack stack, EntityPlayer player, List list, boolean bool) {
-		addChannelInfo(stack, list, KEY_CHANNEL_CONTROL, "item.rtty_door_linker.transmit");
-		addChannelInfo(stack, list, KEY_CHANNEL_STATE, "item.rtty_door_linker.receive");
+		addChannelInfo(stack, list, KEY_CHANNEL_CONTROL, "item.rtty_door_linker.control");
+		addChannelInfo(stack, list, KEY_CHANNEL_STATE, "item.rtty_door_linker.state");
 	}
 
 	private static void addChannelInfo(ItemStack stack, List list, String nbtKey, String langKey) {
