@@ -28,7 +28,6 @@ public class ItemRTTYDoorLinker extends Item implements IItemControlReceiver, IG
 	public static final String KEY_CHANNEL_RECEIVE = "rchan";
 	public static final String KEY_POLLING_TRANSMIT = "tpoll";
 	public static final String KEY_POLLING_RECEIVE = "rpoll";
-	public static final String KEY_PROPERTY_TRANSMIT = "tprop";
 
 	@Override
 	public ItemStack onItemRightClick(ItemStack stack, World world, EntityPlayer player) {
@@ -57,7 +56,6 @@ public class ItemRTTYDoorLinker extends Item implements IItemControlReceiver, IG
 		door.doorLinkerChannelReceive = tag.getString(KEY_CHANNEL_RECEIVE);
 		door.doorLinkerPollingTransmit = tag.getBoolean(KEY_POLLING_TRANSMIT);
 		door.doorLinkerPollingReceive = tag.getBoolean(KEY_POLLING_RECEIVE);
-		door.doorLinkerPropertyTransmit = tag.getString(KEY_PROPERTY_TRANSMIT);
 		door.doorLinkerLastTransmittedValue = null;
 		door.doorLinkerLastRTTYUpdate = 0;
 		door.markDirty();

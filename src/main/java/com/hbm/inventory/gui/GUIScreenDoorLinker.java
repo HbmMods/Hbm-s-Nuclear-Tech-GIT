@@ -26,9 +26,8 @@ public class GUIScreenDoorLinker extends GuiScreen {
 	public ItemStack linker;
 	public String startingChannelTransmit;
 	public String startingChannelReceive;
-	public String startingPropertyTransmit;
-	protected int xSize = 256;
-	protected int ySize = 101;
+	protected int xSize = 208;
+	protected int ySize = 64;
 	protected int guiLeft;
 	protected int guiTop;
 	
@@ -44,13 +43,11 @@ public class GUIScreenDoorLinker extends GuiScreen {
 		if(linker != null && linker.hasTagCompound()) {
 			startingChannelTransmit = linker.stackTagCompound.getString(ItemRTTYDoorLinker.KEY_CHANNEL_TRANSMIT);
 			startingChannelReceive = linker.stackTagCompound.getString(ItemRTTYDoorLinker.KEY_CHANNEL_RECEIVE);
-			startingPropertyTransmit = linker.stackTagCompound.getString(ItemRTTYDoorLinker.KEY_PROPERTY_TRANSMIT);
             pollingTrans = linker.stackTagCompound.getBoolean(ItemRTTYDoorLinker.KEY_POLLING_TRANSMIT);
 			pollingRec = linker.stackTagCompound.getBoolean(ItemRTTYDoorLinker.KEY_POLLING_RECEIVE);
         }
 		if(startingChannelTransmit == null) this.startingChannelTransmit = "";
 		if(startingChannelReceive == null) this.startingChannelReceive = "";
-		if(startingPropertyTransmit == null) this.startingPropertyTransmit = "";
 	}
 
 	@Override

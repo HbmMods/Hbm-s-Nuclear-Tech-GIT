@@ -10,7 +10,7 @@ import com.hbm.tileentity.TileEntityLoadedBase;
 import com.hbm.tileentity.network.RTTYSystem.RTTYChannel;
 import com.hbm.util.BufferUtil;
 import com.hbm.util.Compat;
-import com.hbm.blocks.BlockDummyable;
+import com.hbm.util.CompatExternal;
 
 import api.hbm.redstoneoverradio.IRORInteractive;
 import api.hbm.redstoneoverradio.RORFunctionException;
@@ -20,7 +20,6 @@ import li.cil.oc.api.machine.Arguments;
 import li.cil.oc.api.machine.Callback;
 import li.cil.oc.api.machine.Context;
 import li.cil.oc.api.network.SimpleComponent;
-import net.minecraft.block.Block;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.tileentity.TileEntity;
@@ -48,16 +47,8 @@ public class TileEntityRadioTorchController extends TileEntityLoadedBase impleme
 				int ty = yCoord + dir.offsetY;
 				int tz = zCoord + dir.offsetZ;
 
-				Block block = worldObj.getBlock(tx, ty, tz);
-				if(block instanceof BlockDummyable) {
-					int[] core = ((BlockDummyable) block).findCore(worldObj, tx, ty, tz);
-					if(core != null) {
-						tx = core[0];
-						ty = core[1];
-						tz = core[2];
-					}
-				}
-				TileEntity tile = Compat.getTileStandard(worldObj, tx, ty, tz);
+				// To retain the lazyness of Compat.getTileStandard
+				TileEntity tile = Compat.isPositionLoaded(worldObj, tx, tz) ? CompatExternal.getCoreFromPos(worldObj, tx, ty, tz) : null;
 
 				if(tile instanceof IRORInteractive) {
 					IRORInteractive ror = (IRORInteractive) tile;
