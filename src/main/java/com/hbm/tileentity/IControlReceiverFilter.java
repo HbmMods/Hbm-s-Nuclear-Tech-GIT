@@ -13,7 +13,9 @@ import net.minecraft.world.World;
 
 public interface IControlReceiverFilter extends IControlReceiver, ICopiable {
 	
-	void nextMode(int i);
+	void nextMode(int slot);
+	String getFilterMode(int slot);
+	void setFilterMode(int slot, String mode);
 
 	@Override
 	default void receiveControl(EntityPlayer player, NBTTagCompound data) {
@@ -31,11 +33,13 @@ public interface IControlReceiverFilter extends IControlReceiver, ICopiable {
 		IInventory inv = (IInventory) this;
 		int slot = nbt.getInteger("slot");
 		int[] filterRange = this.getFilterSlots();
-		if(slot < filterRange[0] || slot >= filterRange[1]) return;
+		if (slot < filterRange[0] || slot >= filterRange[1]) return;
 		NBTTagCompound stack = nbt.getCompoundTag("stack");
 		ItemStack item = ItemStack.loadItemStackFromNBT(stack);
+		if (item == null) return;
 		item.stackSize = 1;
 		inv.setInventorySlotContents(slot, item);
+		setFilterMode(slot, null);  // Reset the filter mode
 		nextMode(slot);
 		tile.getWorldObj().markTileEntityChunkModified(tile.xCoord, tile.yCoord, tile.zCoord, tile);
 	}
@@ -47,55 +51,73 @@ public interface IControlReceiverFilter extends IControlReceiver, ICopiable {
 
 	@Override
 	default NBTTagCompound getSettings(World world, int x, int y, int z) {
-		IInventory inv = (IInventory) this;
 		NBTTagCompound nbt = new NBTTagCompound();
-		NBTTagList tags = new NBTTagList();
-		int count = 0;
-		for (int i = getFilterSlots()[0]; i < getFilterSlots()[1]; i++) {
-			NBTTagCompound slotNBT = new NBTTagCompound();
-			if(inv.getStackInSlot(i) != null) {
-				slotNBT.setByte("slot", (byte) count);
-				inv.getStackInSlot(i).writeToNBT(slotNBT);
-				tags.appendTag(slotNBT);
-			}
-			count++;
-		}
-		nbt.setTag("items", tags);
-
+		nbt.setTag("items", copyFilters());
 		return nbt;
 	}
 
 	@Override
 	default void pasteSettings(NBTTagCompound nbt, int index, World world, EntityPlayer player, int x, int y, int z) {
-		TileEntity tile = (TileEntity) this;
-		IInventory inv = (IInventory) this;
-		NBTTagList items = nbt.getTagList("items", 10);
-		int listSize = items.tagCount();
-		if(listSize > 0) {
-			int count = 0;
-			
-			for (int i = getFilterSlots()[0]; i < getFilterSlots()[1]; i++) {
-				if (i < listSize) {
-					NBTTagCompound slotNBT = items.getCompoundTagAt(count);
-					byte slot = slotNBT.getByte("slot");
-					ItemStack loadedStack = ItemStack.loadItemStackFromNBT(slotNBT);
-					//whether the filter info came from a router
-					boolean router = nbt.hasKey("modes") && slot > index * 5 && slot < index * + 5;
-					
-					// needs another range check because we iterate over the range correctly, but then modify the index to potentially clip outside that range....
-					// what the fuck?
-					int targetSlot = slot + getFilterSlots()[0];
-					if(targetSlot < getFilterSlots()[0] || targetSlot >= getFilterSlots()[1]) continue;
+		pasteFilters(nbt, index);
+	}
 
-					if (loadedStack != null && index < listSize && (slot < getFilterSlots()[1] || router)) {
-						inv.setInventorySlotContents(slot + getFilterSlots()[0], ItemStack.loadItemStackFromNBT(slotNBT));
-						nextMode(slot);
-						tile.getWorldObj().markTileEntityChunkModified(tile.xCoord, tile.yCoord, tile.zCoord, tile);
-					}
-				}
-				count++;
+	/** Saves all filters with their match modes. Slots are counted from the first filter slot */
+	default NBTTagList copyFilters() {
+		IInventory inv = (IInventory) this;
+		NBTTagList tags = new NBTTagList();
+		int[] range = getFilterSlots();
+
+		for (int i = range[0]; i < range[1]; i++) {
+			ItemStack stack = inv.getStackInSlot(i);
+			if (stack == null) continue;
+			NBTTagCompound slotNBT = new NBTTagCompound();
+			slotNBT.setByte("slot", (byte) (i - range[0]));
+			stack.writeToNBT(slotNBT);
+			String mode = getFilterMode(i);
+			if (mode != null) {
+				slotNBT.setString("mode", mode);
+			}
+			tags.appendTag(slotNBT);
+		}
+
+		return tags;
+	}
+
+	/** Pastes whatever filters fit. If the settings are from a sorter, index is the side to take the five filters from */
+	default void pasteFilters(NBTTagCompound nbt, int index) {
+		boolean router = nbt.hasKey("modes");
+		if (!router && index != 0) return;
+
+		int[] range = getFilterSlots();
+		int offset = router ? index * 5 : 0;
+		int count = router ? Math.min(5, range[1] - range[0]) : range[1] - range[0];
+		NBTTagList items = nbt.getTagList("items", 10);
+
+		for (int i = 0; i < items.tagCount(); i++) {
+			NBTTagCompound slotNBT = items.getCompoundTagAt(i);
+			int slot = slotNBT.getByte("slot") - offset;
+			if (slot >= 0 && slot < count) {
+				pasteFilter(slotNBT, slot + range[0]);
 			}
 		}
+	}
+
+	/** Puts a single filter from copyFilters into the given slot */
+	default void pasteFilter(NBTTagCompound slotNBT, int slot) {
+		ItemStack stack = ItemStack.loadItemStackFromNBT(slotNBT);
+		if (stack == null) return;
+
+		TileEntity tile = (TileEntity) this;
+		((IInventory) this).setInventorySlotContents(slot, stack);
+
+		if (slotNBT.hasKey("mode")) {
+			setFilterMode(slot, slotNBT.getString("mode"));
+		} else {
+			setFilterMode(slot, null);
+			nextMode(slot);
+		}
+
+		tile.getWorldObj().markTileEntityChunkModified(tile.xCoord, tile.yCoord, tile.zCoord, tile);
 	}
 
 	@Override

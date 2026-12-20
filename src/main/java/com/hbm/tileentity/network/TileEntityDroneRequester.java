@@ -59,8 +59,18 @@ public class TileEntityDroneRequester extends TileEntityRequestNetworkContainer 
 	}
 
 	@Override
-	public void nextMode(int i) {
-		this.matcher.nextMode(worldObj, slots[i], i);
+	public void nextMode(int slot) {
+		this.matcher.nextMode(worldObj, slots[slot], slot);
+	}
+
+	@Override
+	public String getFilterMode(int slot) {
+		return matcher.modes[slot];
+	}
+
+	@Override
+	public void setFilterMode(int slot, String mode) {
+		matcher.modes[slot] = mode;
 	}
 
 	@Override

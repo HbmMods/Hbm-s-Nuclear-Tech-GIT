@@ -34,10 +34,22 @@ public class TileEntityRadioTorchCounter extends TileEntityMachineBase implement
 	public String getName() {
 		return "container.rttyCounter";
 	}
+
 	@Override
-	public void nextMode(int i) {
-		this.matcher.nextMode(worldObj, slots[i], i);
-		this.forceUpdate[i] = true;
+	public void nextMode(int slot) {
+		this.matcher.nextMode(worldObj, slots[slot], slot);
+		this.forceUpdate[slot] = true;
+	}
+
+	@Override
+	public String getFilterMode(int slot) {
+		return matcher.modes[slot];
+	}
+
+	@Override
+	public void setFilterMode(int slot, String mode) {
+		this.matcher.modes[slot] = mode;
+		this.forceUpdate[slot] = true;
 	}
 
 	@Override
@@ -134,8 +146,8 @@ public class TileEntityRadioTorchCounter extends TileEntityMachineBase implement
 		if(data.hasKey("polling")) {
 			this.polling = !this.polling;
 			this.markChanged();
-		} else {
-			System.out.println("guh");
+		}
+		if(data.hasKey("c0")) {
 			for(int i = 0; i < 3; i++) {
 				String channel = data.getString("c" + i);
 				if(!channel.equals(this.channel[i])) {

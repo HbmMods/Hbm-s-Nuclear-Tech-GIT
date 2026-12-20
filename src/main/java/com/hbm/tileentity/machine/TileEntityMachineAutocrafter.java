@@ -44,8 +44,18 @@ public class TileEntityMachineAutocrafter extends TileEntityMachineBase implemen
 	}
 
 	@Override
-	public void nextMode(int i) {
-		this.matcher.nextMode(worldObj, slots[i], i);
+	public void nextMode(int slot) {
+		this.matcher.nextMode(worldObj, slots[slot], slot);
+	}
+
+	@Override
+	public String getFilterMode(int slot) {
+		return matcher.modes[slot];
+	}
+
+	@Override
+	public void setFilterMode(int slot, String mode) {
+		matcher.modes[slot] = mode;
 	}
 
 	public void nextTemplate() {
@@ -365,6 +375,13 @@ public class TileEntityMachineAutocrafter extends TileEntityMachineBase implemen
 		tile.getWorldObj().markTileEntityChunkModified(tile.xCoord, tile.yCoord, tile.zCoord, tile);
 		updateTemplateGrid();
 	}
+
+	@Override
+	public void pasteSettings(NBTTagCompound nbt, int index, World world, EntityPlayer player, int x, int y, int z) {
+		IControlReceiverFilter.super.pasteSettings(nbt, index, world, player, x, y, z);
+		updateTemplateGrid();
+	}
+
 	@Override
 	public int[] getFilterSlots() {
 		return new int[]{0,9};
