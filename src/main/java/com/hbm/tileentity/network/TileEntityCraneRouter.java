@@ -183,7 +183,7 @@ public class TileEntityCraneRouter extends TileEntityMachineBase implements IGUI
 				}
 			}
 
-			modes = nbt.getIntArray("modes").clone();
+			modes[index] = nbt.getIntArray("modes")[index];
 			this.markChanged();
 		} else {
 			IControlReceiverFilter.super.pasteSettings(nbt, index, world, player, x, y, z);
