@@ -93,7 +93,7 @@ public class GUIScreenDoorLinker extends GuiScreen {
 		}
 
 		if(guiLeft + 145 <= x && guiLeft + 145 + 18 > x && guiTop + 39 < y && guiTop + 39 + 18 >= y) {
-			func_146283_a(Arrays.asList(new String[] { "Readable values:", EnumChatFormatting.LIGHT_PURPLE + "state" }), x, y);  // this is also a hacky workaround
+			func_146283_a(Arrays.asList(new String[] { "Will always read " + EnumChatFormatting.LIGHT_PURPLE + "state" }), x, y);
 		}
 
 		if(guiLeft + 175 <= x && guiLeft + 175 + 18 > x && guiTop + 29 < y && guiTop + 29 + 18 >= y) {
