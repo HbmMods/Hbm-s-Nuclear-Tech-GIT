@@ -2,6 +2,7 @@
 package com.hbm.tileentity;
 
 import java.util.HashSet;
+import java.util.Locale;
 import java.util.Set;
 
 import com.hbm.blocks.BlockDummyable;
@@ -16,6 +17,8 @@ import com.hbm.util.fauxpointtwelve.Rotation;
 import api.hbm.redstoneoverradio.IRORInteractive;
 import api.hbm.redstoneoverradio.IRORValueProvider;
 import api.hbm.redstoneoverradio.RORFunctionException;
+
+import com.hbm.tileentity.network.RTTYSystem;
 
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
@@ -40,6 +43,14 @@ public class TileEntityDoorGeneric extends TileEntityLockableBase implements IRO
 	public int redstonePower;
 	public boolean shouldUseBB = false;
 	private byte skinIndex = 0;
+
+	public String doorLinkerChannelTransmit = "";
+	public String doorLinkerChannelReceive = "";
+	public boolean doorLinkerPollingTransmit = false;
+	public boolean doorLinkerPollingReceive = false;
+	public long doorLinkerLastRTTYUpdate = 0;
+	public String doorLinkerPropertyTransmit = "";
+	public String doorLinkerLastTransmittedValue;
 
 	public Set<BlockPos> activatedBlocks = new HashSet<>(4);
 
@@ -166,6 +177,36 @@ public class TileEntityDoorGeneric extends TileEntityLockableBase implements IRO
 			}
 			if(redstonePower == -1) {
 				redstonePower = 0;
+			}
+
+			if(!doorLinkerChannelReceive.isEmpty()) {
+				RTTYSystem.RTTYChannel chan = RTTYSystem.listen(worldObj, doorLinkerChannelReceive);
+				boolean fresh = chan != null && chan.timeStamp != -1 && chan.timeStamp > doorLinkerLastRTTYUpdate;
+				boolean current = chan != null && chan.timeStamp != -1 && chan.timeStamp >= worldObj.getTotalWorldTime() - 1;
+				if(fresh || (doorLinkerPollingReceive && current)) {
+					doorLinkerLastRTTYUpdate = chan.timeStamp;
+					if(!isLocked() && chan.signal instanceof String) {
+						String signal = (String) chan.signal;
+						try {
+							String command = IRORInteractive.getCommand(signal);
+							if(fresh || !"toggle".equals(command)) { // it just oscelates if i dont do this so here
+								runRORFunction(PREFIX_FUNCTION + command, IRORInteractive.getParams(signal));
+							}
+						} catch(RORFunctionException ignored) {
+						}
+					}
+				}
+			}
+
+			if(!doorLinkerChannelTransmit.isEmpty()) {
+				String property = doorLinkerPropertyTransmit.trim().toLowerCase(Locale.US);
+				if(!property.isEmpty()) {
+					String value = provideRORValue(PREFIX_VALUE + property);
+					if(value != null && (doorLinkerPollingTransmit || !value.equals(doorLinkerLastTransmittedValue))) {
+						doorLinkerLastTransmittedValue = value;
+						RTTYSystem.broadcast(worldObj, doorLinkerChannelTransmit, value);
+					}
+				}
 			}
 		}
 	}
@@ -400,6 +441,13 @@ public class TileEntityDoorGeneric extends TileEntityLockableBase implements IRO
 		this.redstonePower = tag.getInteger("redstoned");
 		this.shouldUseBB = tag.getBoolean("shouldUseBB");
 		this.skinIndex = tag.getByte("skin");
+		this.doorLinkerChannelTransmit = tag.getString("dltchan");
+		this.doorLinkerChannelReceive = tag.getString("dlrchan");
+		this.doorLinkerPollingTransmit = tag.getBoolean("dltpoll");
+		this.doorLinkerPollingReceive = tag.getBoolean("dlrpoll");
+		this.doorLinkerPropertyTransmit = tag.getString("dltprop");
+		this.doorLinkerLastTransmittedValue = null;
+		this.doorLinkerLastRTTYUpdate = tag.getLong("dltupdate");
 		NBTTagCompound activatedBlocks = tag.getCompoundTag("activatedBlocks");
 		this.activatedBlocks.clear();
 		for(int i = 0; i < activatedBlocks.func_150296_c().size() / 3; i++) {
@@ -419,6 +467,12 @@ public class TileEntityDoorGeneric extends TileEntityLockableBase implements IRO
 		tag.setBoolean("shouldUseBB", shouldUseBB);
 		if(getDoorType().hasSkins())
 			tag.setByte("skin", skinIndex);
+		tag.setString("dltchan", doorLinkerChannelTransmit);
+		tag.setString("dlrchan", doorLinkerChannelReceive);
+		tag.setBoolean("dltpoll", doorLinkerPollingTransmit);
+		tag.setBoolean("dlrpoll", doorLinkerPollingReceive);
+		tag.setString("dltprop", doorLinkerPropertyTransmit);
+		tag.setLong("dltupdate", doorLinkerLastRTTYUpdate);
 		NBTTagCompound activatedBlocks = new NBTTagCompound();
 		int i = 0;
 		for(BlockPos p : this.activatedBlocks) {
