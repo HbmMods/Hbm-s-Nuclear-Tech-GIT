@@ -2,7 +2,6 @@
 package com.hbm.tileentity;
 
 import java.util.HashSet;
-import java.util.Locale;
 import java.util.Set;
 
 import com.hbm.blocks.BlockDummyable;
