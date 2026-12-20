@@ -59,7 +59,11 @@ public class ItemRTTYDoorLinker extends Item implements IItemControlReceiver, IG
 		}
 
 		door.linkROR(control, state, tag.getBoolean(KEY_POLLING_CONTROL), tag.getBoolean(KEY_POLLING_STATE));
-		sendMessage(player, "item.rtty_door_linker.installed", EnumChatFormatting.GREEN);
+		if(control.isEmpty() && state.isEmpty()) {
+			sendMessage(player, "item.rtty_door_linker.removed", EnumChatFormatting.YELLOW);
+		} else {
+			sendMessage(player, "item.rtty_door_linker.installed", EnumChatFormatting.GREEN);
+		}
 
 		return true;
 	}
