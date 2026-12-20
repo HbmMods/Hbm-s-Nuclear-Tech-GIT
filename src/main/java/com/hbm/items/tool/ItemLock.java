@@ -30,8 +30,8 @@ public class ItemLock extends ItemKeyPin {
 					return false;
 
 				tile.setPins(this.getPins(stack));
-				tile.lock();
 				tile.setMod(lockMod);
+				tile.lock();
 
 				world.playSoundAtEntity(player, NTMSounds.PADLOCK, 1.0F, 1.0F);
 				stack.stackSize--;
