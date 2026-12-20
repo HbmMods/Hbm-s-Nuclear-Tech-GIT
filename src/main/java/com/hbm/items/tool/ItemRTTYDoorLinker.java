@@ -50,10 +50,23 @@ public class ItemRTTYDoorLinker extends Item implements IItemControlReceiver, IG
 		}
 
 		NBTTagCompound tag = stack.hasTagCompound() ? stack.stackTagCompound : new NBTTagCompound();
-		door.linkROR(tag.getString(KEY_CHANNEL_CONTROL), tag.getString(KEY_CHANNEL_STATE), tag.getBoolean(KEY_POLLING_CONTROL), tag.getBoolean(KEY_POLLING_STATE));
+		String control = tag.getString(KEY_CHANNEL_CONTROL);
+		String state = tag.getString(KEY_CHANNEL_STATE);
+
+		if(!areChannelsValid(control, state)) {
+			sendMessage(player, "item.rtty_door_linker.sameChannel", EnumChatFormatting.RED);
+			return true;
+		}
+
+		door.linkROR(control, state, tag.getBoolean(KEY_POLLING_CONTROL), tag.getBoolean(KEY_POLLING_STATE));
 		sendMessage(player, "item.rtty_door_linker.installed", EnumChatFormatting.GREEN);
 
 		return true;
+	}
+
+	// If both channels were the same, the door would treat its own state as a command
+	public static boolean areChannelsValid(String control, String state) {
+		return control.isEmpty() || !control.equals(state);
 	}
 
 	private static void sendMessage(EntityPlayer player, String langKey, EnumChatFormatting color) {

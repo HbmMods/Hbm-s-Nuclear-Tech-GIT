@@ -36,6 +36,14 @@ public class TileEntityDoorGeneric extends TileEntityLockableBase implements IRO
 
 	private static final byte ROR_TARGET_NONE = -1;
 
+	// Also used by the linker's GUI, since there's no door to ask there
+	public static final String[] ROR_INFO = new String[] {
+		PREFIX_VALUE + "state",
+		PREFIX_FUNCTION + "toggle",
+		PREFIX_FUNCTION + "open",
+		PREFIX_FUNCTION + "close",
+	};
+
 	//0: closed, 1: open, 2: closing, 3: opening
 	public byte state = STATE_CLOSED;
 	protected DoorDecl doorType;
@@ -270,7 +278,10 @@ public class TileEntityDoorGeneric extends TileEntityLockableBase implements IRO
 
 			if(isNew) {
 				try {
-					runDoorCommand(PREFIX_FUNCTION + IRORInteractive.getCommand(signal), IRORInteractive.getParams(signal));
+					if(!runDoorCommand(PREFIX_FUNCTION + IRORInteractive.getCommand(signal), IRORInteractive.getParams(signal))) {
+						// Numbers from multiple senders are added up, so anything above 0 has to count as open
+						setRORTarget(IRORInteractive.parseLong(signal) > 0);
+					}
 				} catch(RORFunctionException ex) { }
 			}
 
@@ -294,11 +305,7 @@ public class TileEntityDoorGeneric extends TileEntityLockableBase implements IRO
 
 	@Override
 	public String[] getFunctionInfo() {
-		return new String[] {
-			PREFIX_VALUE + "state",
-			PREFIX_FUNCTION + "toggle",
-			PREFIX_FUNCTION + "setopen" + NAME_SEPARATOR + "open",
-		};
+		return ROR_INFO;
 	}
 
 	@Override
@@ -328,12 +335,13 @@ public class TileEntityDoorGeneric extends TileEntityLockableBase implements IRO
 		return null;
 	}
 
-	// Runs the command regardless of locks
-	private void runDoorCommand(String name, String[] params) {
-		if ((PREFIX_FUNCTION + "toggle").equals(name)) {
-			setRORTarget(!isGoingToBeOpen());
-		} else if ((PREFIX_FUNCTION + "setopen").equals(name) && params.length == 1) {
-			setRORTarget(IRORInteractive.parseBool(params[0]));
+	// Runs the command regardless of locks, returns false if there is no such command
+	private boolean runDoorCommand(String name, String[] params) {
+		switch(name) {
+		case PREFIX_FUNCTION + "toggle": setRORTarget(!isGoingToBeOpen()); return true;
+		case PREFIX_FUNCTION + "open": setRORTarget(true); return true;
+		case PREFIX_FUNCTION + "close": setRORTarget(false); return true;
+		default: return false;
 		}
 	}
 

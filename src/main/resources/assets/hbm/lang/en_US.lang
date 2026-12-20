@@ -4493,6 +4493,7 @@ item.rtty_door_linker.control=Control Channel: %s
 item.rtty_door_linker.installed=Door linker applied.
 item.rtty_door_linker.needKey=This door is padlocked, a matching key is required!
 item.rtty_door_linker.noChannel=No channel set!
+item.rtty_door_linker.sameChannel=The channels have to be different!
 item.rtty_door_linker.state=State Channel: %s
 item.rtty_pager.name=Redstone-over-Radio Pager
 item.rune_blank.name=Blank Catalyst Matrix

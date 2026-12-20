@@ -1,6 +1,8 @@
 package com.hbm.inventory.gui;
 
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.List;
 
 import org.lwjgl.input.Keyboard;
 import org.lwjgl.opengl.GL11;
@@ -9,8 +11,10 @@ import com.hbm.items.tool.ItemRTTYDoorLinker;
 import com.hbm.lib.RefStrings;
 import com.hbm.packet.PacketDispatcher;
 import com.hbm.packet.toserver.NBTItemControlPacket;
+import com.hbm.tileentity.TileEntityDoorGeneric;
 import com.hbm.util.i18n.I18nUtil;
 
+import api.hbm.redstoneoverradio.IRORInfo;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.audio.PositionedSoundRecord;
 import net.minecraft.client.gui.GuiScreen;
@@ -76,6 +80,10 @@ public class GUIScreenDoorLinker extends GuiScreen {
 		GL11.glEnable(GL11.GL_LIGHTING);
 	}
 
+	private boolean areChannelsValid() {
+		return ItemRTTYDoorLinker.areChannelsValid(this.channelControl.getText(), this.channelState.getText());
+	}
+
 	private void drawGuiContainerForegroundLayer(int x, int y) {
 		String name = I18nUtil.resolveKey("container.rttyDoorLinker");
 		this.fontRendererObj.drawString(name, this.guiLeft + this.xSize / 2 - this.fontRendererObj.getStringWidth(name) / 2, this.guiTop + 6, 4210752);
@@ -89,7 +97,13 @@ public class GUIScreenDoorLinker extends GuiScreen {
 		}
 
 		if(guiLeft + 145 <= x && guiLeft + 145 + 18 > x && guiTop + 17 < y && guiTop + 17 + 18 >= y) {
-			func_146283_a(Arrays.asList(new String[] { "Usable functions:", EnumChatFormatting.AQUA + "toggle", EnumChatFormatting.AQUA + "setopen!open"  }), x, y);  // this is a hacky workaround but idk what else to do
+			List<String> lines = new ArrayList();
+			lines.add("Usable functions:");
+			for(String s : TileEntityDoorGeneric.ROR_INFO) {
+				if(s.startsWith(IRORInfo.PREFIX_FUNCTION)) lines.add(EnumChatFormatting.AQUA + s.substring(4));
+			}
+			lines.add("Numbers: 0 closes, anything above opens");
+			func_146283_a(lines, x, y);
 		}
 
 		if(guiLeft + 145 <= x && guiLeft + 145 + 18 > x && guiTop + 39 < y && guiTop + 39 + 18 >= y) {
@@ -97,7 +111,7 @@ public class GUIScreenDoorLinker extends GuiScreen {
 		}
 
 		if(guiLeft + 175 <= x && guiLeft + 175 + 18 > x && guiTop + 29 < y && guiTop + 29 + 18 >= y) {
-			func_146283_a(Arrays.asList(new String[] { "Save Settings" }), x, y);
+			func_146283_a(Arrays.asList(new String[] { areChannelsValid() ? "Save Settings" : EnumChatFormatting.RED + I18nUtil.resolveKey("item.rtty_door_linker.sameChannel") }), x, y);
 		}
 	}
 
@@ -115,6 +129,9 @@ public class GUIScreenDoorLinker extends GuiScreen {
 			drawTexturedModalRect(guiLeft + 123, guiTop + 39, 0, 64, 18, 18);
 		}
 
+		int color = areChannelsValid() ? 0x00ff00 : 0xff0000;
+		channelControl.setTextColor(color);
+		channelState.setTextColor(color);
 		channelControl.drawTextBox();
 		channelState.drawTextBox();
 
@@ -125,6 +142,7 @@ public class GUIScreenDoorLinker extends GuiScreen {
 		super.mouseClicked(x, y, b);
 		
 		if(guiLeft + 175 <= x && guiLeft + 175 + 18 > x && guiTop + 29 < y && guiTop + 29 + 18 >= y) {
+			if(!areChannelsValid()) return;
 			mc.getSoundHandler().playSound(PositionedSoundRecord.func_147674_a(new ResourceLocation("gui.button.press"), 1.0F));
 			NBTTagCompound data = new NBTTagCompound();
 			data.setString(ItemRTTYDoorLinker.KEY_CHANNEL_CONTROL, this.channelControl.getText());
