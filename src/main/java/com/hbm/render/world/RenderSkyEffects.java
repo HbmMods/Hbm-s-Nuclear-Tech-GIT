@@ -73,5 +73,6 @@ public class RenderSkyEffects {
 		}
 		
 		if(fog) GL11.glEnable(GL11.GL_FOG);
+		GL11.glDisable(GL11.GL_BLEND);
 	}
 }
