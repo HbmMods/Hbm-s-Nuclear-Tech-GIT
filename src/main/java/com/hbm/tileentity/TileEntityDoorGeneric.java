@@ -2,7 +2,6 @@
 package com.hbm.tileentity;
 
 import java.util.HashSet;
-import java.util.Locale;
 import java.util.Set;
 
 import com.hbm.blocks.BlockDummyable;
@@ -35,6 +34,16 @@ public class TileEntityDoorGeneric extends TileEntityLockableBase implements IRO
 	public static final byte STATE_CLOSING =	2;
 	public static final byte STATE_OPENING =	3;
 
+	private static final byte ROR_TARGET_NONE = -1;
+
+	// Also used by the linker's GUI, since there's no door to ask there
+	public static final String[] ROR_INFO = new String[] {
+		PREFIX_VALUE + "state",
+		PREFIX_FUNCTION + "toggle",
+		PREFIX_FUNCTION + "open",
+		PREFIX_FUNCTION + "close",
+	};
+
 	//0: closed, 1: open, 2: closing, 3: opening
 	public byte state = STATE_CLOSED;
 	protected DoorDecl doorType;
@@ -44,13 +53,19 @@ public class TileEntityDoorGeneric extends TileEntityLockableBase implements IRO
 	public boolean shouldUseBB = false;
 	private byte skinIndex = 0;
 
-	public String doorLinkerChannelTransmit = "";
-	public String doorLinkerChannelReceive = "";
-	public boolean doorLinkerPollingTransmit = false;
-	public boolean doorLinkerPollingReceive = false;
-	public long doorLinkerLastRTTYUpdate = 0;
-	public String doorLinkerPropertyTransmit = "";
-	public String doorLinkerLastTransmittedValue;
+	public String rorChannelControl = "";
+	public String rorChannelState = "";
+	public boolean rorPollingControl = false;
+	public boolean rorPollingState = false;
+	public long rorLastUpdate = 0;
+	public String rorLastTransmittedValue;
+
+	// The last control signal, and whether it was still being received last tick. Needed to tell new signals from repeated ones.
+	private String rorLastReceivedValue = "";
+	private boolean rorIsContinuedReceivedValue = false;
+	private int rorGracePeriod = 0;
+	// The state requested via RoR which the door hasn't started moving towards yet. Either STATE_CLOSED, STATE_OPEN or ROR_TARGET_NONE
+	private byte rorTargetState = ROR_TARGET_NONE;
 
 	public Set<BlockPos> activatedBlocks = new HashSet<>(4);
 
@@ -179,33 +194,22 @@ public class TileEntityDoorGeneric extends TileEntityLockableBase implements IRO
 				redstonePower = 0;
 			}
 
-			if(!doorLinkerChannelReceive.isEmpty()) {
-				RTTYSystem.RTTYChannel chan = RTTYSystem.listen(worldObj, doorLinkerChannelReceive);
-				boolean fresh = chan != null && chan.timeStamp != -1 && chan.timeStamp > doorLinkerLastRTTYUpdate;
-				boolean current = chan != null && chan.timeStamp != -1 && chan.timeStamp >= worldObj.getTotalWorldTime() - 1;
-				if(fresh || (doorLinkerPollingReceive && current)) {
-					doorLinkerLastRTTYUpdate = chan.timeStamp;
-					if(!isLocked() && chan.signal instanceof String) {
-						String signal = (String) chan.signal;
-						try {
-							String command = IRORInteractive.getCommand(signal);
-							if(fresh || !"toggle".equals(command)) { // it just oscelates if i dont do this so here
-								runRORFunction(PREFIX_FUNCTION + command, IRORInteractive.getParams(signal));
-							}
-						} catch(RORFunctionException ignored) {
-						}
-					}
-				}
+			if(!rorChannelControl.isEmpty()) receiveRORSignal();
+
+			// Commands that arrive while the door is moving have to wait
+			if(rorTargetState != ROR_TARGET_NONE && (state == STATE_CLOSED || state == STATE_OPEN)) {
+				// Redstone takes priority over RoR, so powered doors stay open. Locked doors ignore redstone, so it doesn't matter there
+				boolean heldByRedstone = redstonePower > 0 && !isLocked();
+				if(state != rorTargetState && !heldByRedstone) state = rorTargetState == STATE_OPEN ? STATE_OPENING : STATE_CLOSING;
+				rorTargetState = ROR_TARGET_NONE;
+				markDirty();
 			}
 
-			if(!doorLinkerChannelTransmit.isEmpty()) {
-				String property = doorLinkerPropertyTransmit.trim().toLowerCase(Locale.US);
-				if(!property.isEmpty()) {
-					String value = provideRORValue(PREFIX_VALUE + property);
-					if(value != null && (doorLinkerPollingTransmit || !value.equals(doorLinkerLastTransmittedValue))) {
-						doorLinkerLastTransmittedValue = value;
-						RTTYSystem.broadcast(worldObj, doorLinkerChannelTransmit, value);
-					}
+			if(!rorChannelState.isEmpty()) {
+				String value = provideRORValue(PREFIX_VALUE + "state");
+				if(value != null && (rorPollingState || !value.equals(rorLastTransmittedValue))) {
+					rorLastTransmittedValue = value;
+					RTTYSystem.broadcast(worldObj, rorChannelState, value);
 				}
 			}
 		}
@@ -238,38 +242,108 @@ public class TileEntityDoorGeneric extends TileEntityLockableBase implements IRO
 	}
 
 	
+	// Empty channels mean unused
+	public void linkROR(String channelControl, String channelState, boolean pollingControl, boolean pollingState) {
+		this.rorChannelControl = channelControl;
+		this.rorChannelState = channelState;
+		this.rorPollingControl = pollingControl;
+		this.rorPollingState = pollingState;
+
+		this.rorLastTransmittedValue = null;
+		this.rorLastUpdate = worldObj.getTotalWorldTime() - 1; // Ignore whatever was sent before linking
+		this.rorLastReceivedValue = "";
+		this.rorIsContinuedReceivedValue = false;
+		this.rorTargetState = ROR_TARGET_NONE;
+		this.markDirty();
+	}
+
+	private void receiveRORSignal() {
+		if(rorGracePeriod > 0) rorGracePeriod--;
+
+		RTTYSystem.RTTYChannel chan = RTTYSystem.listen(worldObj, rorChannelControl);
+		boolean live = chan != null && chan.timeStamp >= worldObj.getTotalWorldTime() - 1;
+
+		// This includes the last signal that was sent while the door was unloaded, unless we're polling, in which case it's already lost
+		if(chan != null && chan.signal != null && chan.timeStamp > rorLastUpdate && (live || !rorPollingControl)) {
+			String signal = chan.signal.toString();
+			rorLastUpdate = chan.timeStamp;
+
+			if("ping".equalsIgnoreCase(signal) || "pong".equalsIgnoreCase(signal)) return;
+
+			// senders set to polling repeat the same signal every tick, only the first one counts
+			boolean isNew = !rorIsContinuedReceivedValue || !signal.equals(rorLastReceivedValue);
+			if(isNew || rorIsContinuedReceivedValue != live) markDirty();
+			rorLastReceivedValue = signal;
+			rorIsContinuedReceivedValue = live;
+
+			if(isNew) {
+				try {
+					if(!runDoorCommand(PREFIX_FUNCTION + IRORInteractive.getCommand(signal), IRORInteractive.getParams(signal))) {
+						// Numbers from multiple senders are added up, so anything above 0 has to count as open
+						setRORTarget(IRORInteractive.parseLong(signal) > 0);
+					}
+				} catch(RORFunctionException ex) { }
+			}
+
+		} else if(rorIsContinuedReceivedValue && !live && rorGracePeriod <= 0) {
+			rorIsContinuedReceivedValue = false;
+			if(rorPollingControl) setRORTarget(false);
+			markDirty();
+		}
+	}
+
+	// Whether the door is open, or going to be once it's done with everything that was requested via RoR
+	private boolean isGoingToBeOpen() {
+		if(rorTargetState != ROR_TARGET_NONE) return rorTargetState == STATE_OPEN;
+		return state == STATE_OPEN || state == STATE_OPENING;
+	}
+
+	private void setRORTarget(boolean open) {
+		if(isGoingToBeOpen() == open) return;
+		this.rorTargetState = open ? STATE_OPEN : STATE_CLOSED;
+		this.markDirty();
+	}
+
 	@Override
 	public String[] getFunctionInfo() {
-		return new String[] {
-			PREFIX_VALUE + "state",
-			PREFIX_FUNCTION + "toggle",
-			PREFIX_FUNCTION + "setopen" + NAME_SEPARATOR + "open",
-		};
+		return ROR_INFO;
 	}
 
 	@Override
 	public String provideRORValue(String name) {
-		if ((PREFIX_VALUE + "state").equals(name))
-			return "" + state;
+		if ((PREFIX_VALUE + "state").equals(name)) {
+			switch (state) {
+			case STATE_CLOSED:
+			case STATE_CLOSING:
+				return "0";
+
+			case STATE_OPEN:
+			case STATE_OPENING:
+				return "1";
+
+			default:
+				return null;
+			}
+		}
 
 		return null;
 	}
 
 	@Override
 	public String runRORFunction(String name, String[] params) {
-		if ((PREFIX_FUNCTION + "toggle").equals(name)) {
-			tryToggle(-1);
-		} else if ((PREFIX_FUNCTION + "setopen").equals(name)) {
-			if (params.length == 1) {
-				if (IRORInteractive.parseBool(params[0])) {
-					open();
-				} else {
-					close();
-				}
-			}
-		}
-
+		// Anyone can place an RoR torch, so unlike a linked channel (which needs a key to set up) they don't get past the lock
+		if(!isLocked()) runDoorCommand(name, params);
 		return null;
+	}
+
+	// Runs the command regardless of locks, returns false if there is no such command
+	private boolean runDoorCommand(String name, String[] params) {
+		switch(name) {
+		case PREFIX_FUNCTION + "toggle": setRORTarget(!isGoingToBeOpen()); return true;
+		case PREFIX_FUNCTION + "open": setRORTarget(true); return true;
+		case PREFIX_FUNCTION + "close": setRORTarget(false); return true;
+		default: return false;
+		}
 	}
 
 	public DoorDecl getDoorType() {
@@ -441,13 +515,16 @@ public class TileEntityDoorGeneric extends TileEntityLockableBase implements IRO
 		this.redstonePower = tag.getInteger("redstoned");
 		this.shouldUseBB = tag.getBoolean("shouldUseBB");
 		this.skinIndex = tag.getByte("skin");
-		this.doorLinkerChannelTransmit = tag.getString("dltchan");
-		this.doorLinkerChannelReceive = tag.getString("dlrchan");
-		this.doorLinkerPollingTransmit = tag.getBoolean("dltpoll");
-		this.doorLinkerPollingReceive = tag.getBoolean("dlrpoll");
-		this.doorLinkerPropertyTransmit = tag.getString("dltprop");
-		this.doorLinkerLastTransmittedValue = null;
-		this.doorLinkerLastRTTYUpdate = tag.getLong("dltupdate");
+		this.rorChannelControl = tag.getString("rorChanC");
+		this.rorChannelState = tag.getString("rorChanS");
+		this.rorPollingControl = tag.getBoolean("rorPollC");
+		this.rorPollingState = tag.getBoolean("rorPollS");
+		this.rorLastTransmittedValue = null;
+		this.rorLastUpdate = tag.getLong("rorLastUpdate");
+		this.rorLastReceivedValue = tag.getString("rorLastSignal");
+		this.rorIsContinuedReceivedValue = tag.getBoolean("rorReceiving");
+		this.rorTargetState = tag.hasKey("rorTarget") ? tag.getByte("rorTarget") : ROR_TARGET_NONE;
+		this.rorGracePeriod = 40;  // 2 seconds pause before we consider the signal lost
 		NBTTagCompound activatedBlocks = tag.getCompoundTag("activatedBlocks");
 		this.activatedBlocks.clear();
 		for(int i = 0; i < activatedBlocks.func_150296_c().size() / 3; i++) {
@@ -467,12 +544,14 @@ public class TileEntityDoorGeneric extends TileEntityLockableBase implements IRO
 		tag.setBoolean("shouldUseBB", shouldUseBB);
 		if(getDoorType().hasSkins())
 			tag.setByte("skin", skinIndex);
-		tag.setString("dltchan", doorLinkerChannelTransmit);
-		tag.setString("dlrchan", doorLinkerChannelReceive);
-		tag.setBoolean("dltpoll", doorLinkerPollingTransmit);
-		tag.setBoolean("dlrpoll", doorLinkerPollingReceive);
-		tag.setString("dltprop", doorLinkerPropertyTransmit);
-		tag.setLong("dltupdate", doorLinkerLastRTTYUpdate);
+		tag.setString("rorChanC", rorChannelControl);
+		tag.setString("rorChanS", rorChannelState);
+		tag.setBoolean("rorPollC", rorPollingControl);
+		tag.setBoolean("rorPollS", rorPollingState);
+		tag.setLong("rorLastUpdate", rorLastUpdate);
+		tag.setString("rorLastSignal", rorLastReceivedValue);
+		tag.setBoolean("rorReceiving", rorIsContinuedReceivedValue);
+		tag.setByte("rorTarget", rorTargetState);
 		NBTTagCompound activatedBlocks = new NBTTagCompound();
 		int i = 0;
 		for(BlockPos p : this.activatedBlocks) {
