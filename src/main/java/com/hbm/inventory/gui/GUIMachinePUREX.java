@@ -21,8 +21,8 @@ import net.minecraft.util.ResourceLocation;
 
 public class GUIMachinePUREX extends GuiInfoContainer {
 
-	private static ResourceLocation texture = new ResourceLocation(RefStrings.MODID + ":textures/gui/processing/gui_purex.png");
-	private TileEntityMachinePUREX purex;
+	private final static ResourceLocation texture = new ResourceLocation(RefStrings.MODID + ":textures/gui/processing/gui_purex.png");
+	private final TileEntityMachinePUREX purex;
 
 	public GUIMachinePUREX(InventoryPlayer invPlayer, TileEntityMachinePUREX tedf) {
 		super(new ContainerMachinePUREX(invPlayer, tedf));
@@ -49,6 +49,26 @@ public class GUIMachinePUREX extends GuiInfoContainer {
 				GUIElements.drawHoveringTextRecipe(recipe.print(), mouseX, mouseY, this.fontRendererObj, itemRender, this.width, this.height);
 			} else {
 				this.drawCreativeTabHoveringText(EnumChatFormatting.YELLOW + I18nUtil.resolveKey("gui.recipe.setRecipe"), mouseX, mouseY);
+			}
+		}
+		
+		/// TIME REMAINING LABEL ///
+		if(purex.purexModule.getRecipe() != null && purex.purexModule.progress > 0) {
+			if(mouseX >= guiLeft + 62 && mouseX <= guiLeft + 132
+				&& mouseY >= guiTop + 126 && mouseY <= guiTop + 142) {
+				int remaining = (int)Math.ceil(
+					(purex.purexModule.getRecipe().duration
+						* (1D - purex.purexModule.progress)) / 20
+				);
+				
+				String time = remaining >= 60
+					? (remaining / 60) + "m " + (remaining % 60)
+					: remaining + "s";
+				
+				this.drawCreativeTabHoveringText(
+					"Time remaining: " + time,
+					mouseX, mouseY
+				);
 			}
 		}
 	}
