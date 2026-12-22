@@ -21,8 +21,8 @@ import net.minecraft.util.ResourceLocation;
 
 public class GUIMachineChemicalFactory extends GuiInfoContainer {
 
-	private static ResourceLocation texture = new ResourceLocation(RefStrings.MODID + ":textures/gui/processing/gui_chemical_factory.png");
-	private TileEntityMachineChemicalFactory chemplant;
+	private final static ResourceLocation texture = new ResourceLocation(RefStrings.MODID + ":textures/gui/processing/gui_chemical_factory.png");
+	private final TileEntityMachineChemicalFactory chemplant;
 	
 	public GUIMachineChemicalFactory(InventoryPlayer invPlayer, TileEntityMachineChemicalFactory tedf) {
 		super(new ContainerMachineChemicalFactory(invPlayer, tedf));
@@ -52,6 +52,32 @@ public class GUIMachineChemicalFactory extends GuiInfoContainer {
 				GUIElements.drawHoveringTextRecipe(recipe.print(), mouseX, mouseY, this.fontRendererObj, itemRender, this.width, this.height);
 			} else {
 				this.drawCreativeTabHoveringText(EnumChatFormatting.YELLOW + I18nUtil.resolveKey("gui.recipe.setRecipe"), mouseX, mouseY);
+			}
+		}
+		
+		/// TIME REMAINING LABEL ///
+		for(int i = 0; i < 4; i++) {
+			if(chemplant.chemplantModule[i].getRecipe() != null && chemplant.chemplantModule[i].progress > 0) {
+				int progressX = guiLeft + 113;
+				int progressY = guiTop + 29 + i * 22;
+				
+				if(mouseX >= progressX && mouseX <= progressX + 22
+					&& mouseY >= progressY && mouseY <= progressY + 6) {
+					
+					int remaining = (int)Math.ceil(
+						(chemplant.chemplantModule[i].getRecipe().duration
+							*(1D - chemplant.chemplantModule[i].progress)) / 20	
+					);
+					
+					String time = remaining >= 60
+						? (remaining / 60) + "m " + (remaining % 60) + "s"
+						: remaining + "s";
+					
+					this.drawCreativeTabHoveringText(
+						"Time remaining: " + time,
+						mouseX, mouseY
+					);
+				}
 			}
 		}
 	}

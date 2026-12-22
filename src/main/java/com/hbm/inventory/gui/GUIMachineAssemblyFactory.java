@@ -21,8 +21,8 @@ import net.minecraft.util.ResourceLocation;
 
 public class GUIMachineAssemblyFactory extends GuiInfoContainer {
 
-	private static ResourceLocation texture = new ResourceLocation(RefStrings.MODID + ":textures/gui/processing/gui_assembly_factory.png");
-	private TileEntityMachineAssemblyFactory assembler;
+	private final static ResourceLocation texture = new ResourceLocation(RefStrings.MODID + ":textures/gui/processing/gui_assembly_factory.png");
+	private final TileEntityMachineAssemblyFactory assembler;
 	
 	public GUIMachineAssemblyFactory(InventoryPlayer invPlayer, TileEntityMachineAssemblyFactory tedf) {
 		super(new ContainerMachineAssemblyFactory(invPlayer, tedf));
@@ -52,6 +52,31 @@ public class GUIMachineAssemblyFactory extends GuiInfoContainer {
 				GUIElements.drawHoveringTextRecipe(recipe.print(), mouseX, mouseY, this.fontRendererObj, itemRender, this.width, this.height);
 			} else {
 				this.drawCreativeTabHoveringText(EnumChatFormatting.YELLOW + I18nUtil.resolveKey("gui.recipe.setRecipe"), mouseX, mouseY);
+			}
+		}
+		
+		/// TIME REMAINING LABEL ///
+		for(int i = 0; i < 4; i++) {
+			if(assembler.assemblerModule[i].getRecipe() != null && assembler.assemblerModule[i].progress > 0) {
+				int progressX = guiLeft + 45 + (i % 2) * 109;
+				int progressY = guiTop + 63 + (i / 2) * 56;
+				
+				if(mouseX >= progressX && mouseX <= progressX + 37 && 
+				mouseY >= progressY && mouseY <= progressY + 6) {
+					int remaining = (int)Math.ceil(
+						(assembler.assemblerModule[i].getRecipe().duration
+							* (1D - assembler.assemblerModule[i].progress)) / 20	
+					);
+					
+					String time = remaining >= 60
+						? (remaining / 60) + "m " + (remaining % 60) + "s"
+						: remaining + "s";
+					
+					this.drawCreativeTabHoveringText(
+						"Time remaining: " + time,
+						mouseX, mouseY
+					);
+				}
 			}
 		}
 	}
