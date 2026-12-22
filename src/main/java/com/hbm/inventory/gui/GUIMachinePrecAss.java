@@ -49,6 +49,26 @@ public class GUIMachinePrecAss extends GuiInfoContainer {
 				this.drawCreativeTabHoveringText(EnumChatFormatting.YELLOW + I18nUtil.resolveKey("gui.recipe.setRecipe"), mouseX, mouseY);
 			}
 		}
+		
+		/// TIME REMAINING LABEL ///
+		if(assembler.assemblerModule.getRecipe() != null && assembler.assemblerModule.progress > 0) {
+			if(mouseX >= guiLeft + 62 && mouseX <= guiLeft + 132
+				&& mouseY >= guiTop + 126 && mouseY <= guiTop + 142) {
+				int remaining = (int)Math.ceil(
+					(assembler.assemblerModule.getRecipe().duration
+						* (1D - assembler.assemblerModule.progress)) / 20
+				);
+				
+				String time = remaining >= 60	
+					? (remaining / 60) + "m " + (remaining % 60)
+					: remaining + "s";
+				
+				this.drawCreativeTabHoveringText(
+					"Time remaining: " + time,
+					mouseX, mouseY
+				);
+			}
+		}
 	}
 
 	@Override
