@@ -42,6 +42,26 @@ public class GUIMachineAssemblyMachine extends GuiInfoContainerProcessor {
 		assembler.outputTank.renderTankInfo(this, mouseX, mouseY, guiLeft + 80, guiTop + 99, 52, 16);
 
 		this.drawElectricityInfo(this, mouseX, mouseY, guiLeft + 152, guiTop + 18, 16, 61, assembler.power, assembler.maxPower);
+		
+		/// TIME REMAINING LABEL ///
+		if(assembler.assemblerModule.getRecipe() != null && assembler.assemblerModule.progress > 0) {
+			if(mouseX >= guiLeft + 62 && mouseX <= guiLeft + 132
+				&& mouseY >= guiTop + 126 && mouseY <= guiTop + 142) {
+				int remaining = (int)Math.ceil(
+					(assembler.assemblerModule.getRecipe().duration
+						* (1D - assembler.assemblerModule.progress)) / 20
+				);
+				
+				String time = remaining >= 60
+					? (remaining / 60) + "m " + (remaining % 60) + "s"
+					: remaining + "s";
+				
+				this.drawCreativeTabHoveringText(
+					"Time remaining: " + time,
+					mouseX, mouseY
+				);
+			}
+		}
 	}
 
 	@Override
