@@ -21,8 +21,8 @@ import net.minecraft.util.ResourceLocation;
 
 public class GUIMachinePrecAss extends GuiInfoContainer {
 
-	private static ResourceLocation texture = new ResourceLocation(RefStrings.MODID + ":textures/gui/processing/gui_precass.png");
-	private TileEntityMachinePrecAss assembler;
+	private final static ResourceLocation texture = new ResourceLocation(RefStrings.MODID + ":textures/gui/processing/gui_precass.png");
+	private final TileEntityMachinePrecAss assembler;
 
 	public GUIMachinePrecAss(InventoryPlayer invPlayer, TileEntityMachinePrecAss tedf) {
 		super(new ContainerMachinePrecAss(invPlayer, tedf));
@@ -60,7 +60,7 @@ public class GUIMachinePrecAss extends GuiInfoContainer {
 				);
 				
 				String time = remaining >= 60	
-					? (remaining / 60) + "m " + (remaining % 60)
+					? (remaining / 60) + "m " + (remaining % 60) + "s"
 					: remaining + "s";
 				
 				this.drawCreativeTabHoveringText(

@@ -62,7 +62,7 @@ public class GUIMachinePUREX extends GuiInfoContainer {
 				);
 				
 				String time = remaining >= 60
-					? (remaining / 60) + "m " + (remaining % 60)
+					? (remaining / 60) + "m " + (remaining % 60) + "s"
 					: remaining + "s";
 				
 				this.drawCreativeTabHoveringText(
