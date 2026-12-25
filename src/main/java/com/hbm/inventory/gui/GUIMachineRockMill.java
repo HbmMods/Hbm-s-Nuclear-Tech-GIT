@@ -21,8 +21,8 @@ import net.minecraft.util.ResourceLocation;
 
 public class GUIMachineRockMill extends GuiInfoContainer {
 
-	private static ResourceLocation texture = new ResourceLocation(RefStrings.MODID + ":textures/gui/processing/gui_rockmill.png");
-	private TileEntityMachineRockMill rockMill;
+	private final static ResourceLocation texture = new ResourceLocation(RefStrings.MODID + ":textures/gui/processing/gui_rockmill.png");
+	private final TileEntityMachineRockMill rockMill;
 
 	public GUIMachineRockMill(InventoryPlayer invPlayer, TileEntityMachineRockMill tedf) {
 		super(new ContainerMachineRockMill(invPlayer, tedf));
@@ -47,6 +47,26 @@ public class GUIMachineRockMill extends GuiInfoContainer {
 				GUIElements.drawHoveringTextRecipe(recipe.print(), mouseX, mouseY, this.fontRendererObj, itemRender, this.width, this.height);
 			} else {
 				this.drawCreativeTabHoveringText(EnumChatFormatting.YELLOW + I18nUtil.resolveKey("gui.recipe.setRecipe"), mouseX, mouseY);
+			}
+		}
+		
+		/// TIME REMAINING LABEL ///
+		if(rockMill.rockMillModule.getRecipe() != null && rockMill.rockMillModule.progress > 0) {
+			if(mouseX >= guiLeft + 62 && mouseX <= guiLeft + 132
+				&& mouseY >= guiTop + 90 && mouseY <= guiTop + 106) {
+				int remaining = (int)Math.ceil(
+					(rockMill.rockMillModule.getRecipe().duration
+						* (1D - rockMill.rockMillModule.progress)) / 20
+				);
+
+				String time = remaining >= 60
+					? (remaining / 60) + "m " + (remaining % 60) + "s"
+					: remaining + "s";
+
+				this.drawCreativeTabHoveringText(
+					"Time remaining: " + time,
+					mouseX, mouseY
+				);
 			}
 		}
 	}

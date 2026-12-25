@@ -16,8 +16,8 @@ import net.minecraft.util.ResourceLocation;
 
 public class GUIMachineSuperComputer extends GuiInfoContainerProcessor {
 
-	private static ResourceLocation texture = new ResourceLocation(RefStrings.MODID + ":textures/gui/processing/gui_supercomputer.png");
-	private TileEntityMachineSuperComputer computer;
+	private final static ResourceLocation texture = new ResourceLocation(RefStrings.MODID + ":textures/gui/processing/gui_supercomputer.png");
+	private final TileEntityMachineSuperComputer computer;
 
 	public GUIMachineSuperComputer(InventoryPlayer invPlayer, TileEntityMachineSuperComputer tedf) {
 		super(new ContainerMachineSuperComputer(invPlayer, tedf));
@@ -42,6 +42,26 @@ public class GUIMachineSuperComputer extends GuiInfoContainerProcessor {
 		computer.outputTank.renderTankInfo(this, mouseX, mouseY, guiLeft + 80, guiTop + 54, 52, 16);
 
 		this.drawElectricityInfo(this, mouseX, mouseY, guiLeft + 152, guiTop + 18, 16, 61, computer.power, computer.maxPower);
+		
+		/// TIME REMAINING LABEL ///
+		if(computer.computerModule.getRecipe() != null && computer.computerModule.progress > 0) {
+			if (mouseX >= guiLeft + 62 && mouseX <= guiLeft + 132
+				&& mouseY >= guiTop + 81 && mouseY <= guiTop + 97) {
+				int remaining = (int)Math.ceil(
+					(computer.computerModule.getRecipe().duration
+						* (1D - computer.computerModule.progress)) / 20
+				);
+				
+				String time = remaining >= 60
+					? (remaining / 60) + "m " + (remaining % 60) + "s"
+					: remaining + "s";
+				
+				this.drawCreativeTabHoveringText(
+					"Time remaining: " + time,
+					mouseX, mouseY
+				);
+			}
+		}
 	}
 
 	@Override

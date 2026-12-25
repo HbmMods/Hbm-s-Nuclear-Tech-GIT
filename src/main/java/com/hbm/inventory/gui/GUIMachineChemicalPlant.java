@@ -44,6 +44,27 @@ public class GUIMachineChemicalPlant extends GuiInfoContainerProcessor {
 		}
 
 		this.drawElectricityInfo(this, mouseX, mouseY, guiLeft + 152, guiTop + 18, 16, 61, chemplant.power, chemplant.maxPower);
+		
+		
+		/// TIME REMAINING LABEL ///
+		if(chemplant.chemplantModule.getRecipe() != null && chemplant.chemplantModule.progress > 0) {
+			if(mouseX >= guiLeft + 62 && mouseX <= guiLeft + 132
+				&& mouseY >= guiTop + 126 && mouseY <= guiTop + 142) {
+				int remaining = (int)Math.ceil(
+					(chemplant.chemplantModule.getRecipe().duration
+						* (1D - chemplant.chemplantModule.progress)) / 20		
+				);
+				
+				String time = remaining >= 60
+					? (remaining / 60) + "m " + (remaining % 60) + "s"
+					: remaining + "s";
+				
+				this.drawCreativeTabHoveringText(
+					"Time remaining: " + time,
+					mouseX, mouseY
+				);
+			}
+		}
 	}
 
 	@Override
