@@ -314,8 +314,9 @@ public class TileEntityPneumoStorageExporter extends TileEntityPneumaticMachineB
 		return new int[] {0, 9};
 	}
 
-	@Override
-	public void nextMode(int i) { }
+	@Override public void nextMode(int slot) { }
+	@Override public String getFilterMode(int slot) { return null; }
+	@Override public void setFilterMode(int slot, String mode) { }
 
 	@Override
 	public void setFilterContents(NBTTagCompound nbt) {

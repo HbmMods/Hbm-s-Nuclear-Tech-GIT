@@ -103,8 +103,9 @@ public class TileEntityPneumoStorageMono extends TileEntityPneumaticStorageBase 
 
 	@Override public long setupType(int index, ItemStack zeroStack, long amount) { return amount; }
 
-	@Override
-	public void nextMode(int i) { }
+	@Override public void nextMode(int slot) { }
+	@Override public String getFilterMode(int slot) { return null; }
+	@Override public void setFilterMode(int slot, String mode) { }
 
 	@Override
 	public int[] getFilterSlots() {

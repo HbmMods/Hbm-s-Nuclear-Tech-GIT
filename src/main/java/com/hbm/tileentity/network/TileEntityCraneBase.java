@@ -4,10 +4,7 @@ import com.hbm.interfaces.ICopiable;
 import com.hbm.tileentity.IControlReceiverFilter;
 import com.hbm.tileentity.TileEntityMachineBase;
 import net.minecraft.entity.player.EntityPlayer;
-import net.minecraft.inventory.IInventory;
-import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
-import net.minecraft.nbt.NBTTagList;
 import net.minecraft.network.NetworkManager;
 import net.minecraft.network.Packet;
 import net.minecraft.network.play.server.S35PacketUpdateTileEntity;
@@ -115,22 +112,8 @@ public abstract class TileEntityCraneBase extends TileEntityMachineBase implemen
 		nbt.setInteger("inputSide", getInputSide().ordinal());
 		nbt.setInteger("outputSide", getOutputSide().ordinal());
 
-		if(this instanceof IControlReceiverFilter){
-			IControlReceiverFilter filter = ((IControlReceiverFilter) this);
-			IInventory inv = this;
-			NBTTagList tags = new NBTTagList();
-			int count = 0;
-
-			for (int i = filter.getFilterSlots()[0]; i <  filter.getFilterSlots()[1]; i++) {
-				NBTTagCompound slotNBT = new NBTTagCompound();
-				if(inv.getStackInSlot(i) != null) {
-					slotNBT.setByte("slot", (byte) count);
-					inv.getStackInSlot(i).writeToNBT(slotNBT);
-					tags.appendTag(slotNBT);
-				}
-				count++;
-			}
-			nbt.setTag("items", tags);
+		if (this instanceof IControlReceiverFilter) {
+			nbt.setTag("items", ((IControlReceiverFilter) this).copyFilters());
 		}
 
 		return nbt;
@@ -138,7 +121,8 @@ public abstract class TileEntityCraneBase extends TileEntityMachineBase implemen
 
 	@Override
 	public void pasteSettings(NBTTagCompound nbt, int index, World world, EntityPlayer player, int x, int y, int z) {
-		if(index == 1) {
+		// index == 1 is orientation everywhere except sorters, where it is one of the sides
+		if (index == 1 && !nbt.hasKey("modes")) {
 			if (nbt.hasKey("outputSide")) {
 				outputOverride = ForgeDirection.getOrientation(nbt.getInteger("outputSide"));
 				onBlockChanged();
@@ -146,32 +130,8 @@ public abstract class TileEntityCraneBase extends TileEntityMachineBase implemen
 			if (nbt.hasKey("inputSide")) {
 				worldObj.setBlockMetadataWithNotify(xCoord, yCoord, zCoord, nbt.getInteger("inputSide"), 3);
 			}
-		} else {
-			if (this instanceof IControlReceiverFilter) {
-				IControlReceiverFilter filter = ((IControlReceiverFilter) this);
-				IInventory inv = this;
-
-				NBTTagList items = nbt.getTagList("items", 10);
-				int listSize = items.tagCount();
-				if (listSize > 0) {
-					int count = 0;
-					for (int i = filter.getFilterSlots()[0]; i < filter.getFilterSlots()[1]; i++) {
-						if (i < listSize) {
-							NBTTagCompound slotNBT = items.getCompoundTagAt(count);
-							byte slot = slotNBT.getByte("slot");
-							ItemStack loadedStack = ItemStack.loadItemStackFromNBT(slotNBT);
-							//whether the filter info came from a router
-							boolean router = nbt.hasKey("modes") && slot > index * 5 && slot < index * + 5;
-							if (loadedStack != null && (slot < filter.getFilterSlots()[1] || router)) {
-								inv.setInventorySlotContents(slot + filter.getFilterSlots()[0], ItemStack.loadItemStackFromNBT(slotNBT));
-								filter.nextMode(slot);
-								this.getWorldObj().markTileEntityChunkModified(this.xCoord, this.yCoord, this.zCoord, this);
-							}
-						}
-						count++;
-					}
-				}
-			}
+		} else if (this instanceof IControlReceiverFilter) {
+			((IControlReceiverFilter) this).pasteFilters(nbt, index);
 		}
 	}
 

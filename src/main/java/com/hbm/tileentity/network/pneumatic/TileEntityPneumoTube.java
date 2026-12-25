@@ -203,9 +203,19 @@ public class TileEntityPneumoTube extends TileEntityMachineBase implements IGUIP
 		pattern.deserialize(buf);
 		compair.deserialize(buf);
 	}
+
+	public void nextMode(int slot) {
+		this.pattern.nextMode(worldObj, slots[slot], slot);
+	}
 	
-	public void nextMode(int index) {
-		this.pattern.nextMode(worldObj, slots[index], index);
+	@Override
+	public String getFilterMode(int slot) {
+		return pattern.modes[slot];
+	}
+
+	@Override
+	public void setFilterMode(int slot, String mode) {
+		pattern.modes[slot] = mode;
 	}
 
 	public void initPattern(ItemStack stack, int index) {

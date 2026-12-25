@@ -13,7 +13,6 @@ import cpw.mods.fml.relauncher.SideOnly;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.inventory.Container;
-import net.minecraft.inventory.IInventory;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.nbt.NBTTagList;
@@ -83,12 +82,30 @@ public class TileEntityCraneRouter extends TileEntityMachineBase implements IGUI
 	}
 	
 	@Override
-	public void nextMode(int index) {
+	public void nextMode(int slot) {
 		
-		int matcher = index / 5;
-		int mIndex = index % 5;
+		int matcher = slot / 5;
+		int mIndex = slot % 5;
 		
-		this.patterns[matcher].nextMode(worldObj, slots[index], mIndex);
+		this.patterns[matcher].nextMode(worldObj, slots[slot], mIndex);
+	}
+
+	@Override
+	public String getFilterMode(int slot) {
+		
+		int matcher = slot / 5;
+		int mIndex = slot % 5;
+
+		return patterns[matcher].modes[mIndex];
+	}
+
+	@Override
+	public void setFilterMode(int slot, String mode) {
+		
+		int matcher = slot / 5;
+		int mIndex = slot % 5;
+
+		patterns[matcher].modes[mIndex] = mode;
 	}
 
 	public void initPattern(ItemStack stack, int index) {
@@ -147,46 +164,27 @@ public class TileEntityCraneRouter extends TileEntityMachineBase implements IGUI
 
 	@Override
 	public NBTTagCompound getSettings(World world, int x, int y, int z) {
-		IInventory inv = (IInventory) this;
-		NBTTagCompound nbt = new NBTTagCompound();
-		NBTTagList tags = new NBTTagList();
-
-		int count = 0;
-		for (int i = getFilterSlots()[0]; i < getFilterSlots()[1]; i++) {
-			NBTTagCompound slotNBT = new NBTTagCompound();
-			if (inv.getStackInSlot(i) != null) {
-				slotNBT.setByte("slot", (byte) count);
-				inv.getStackInSlot(i).writeToNBT(slotNBT);
-				tags.appendTag(slotNBT);
-			}
-			count++;
-		}
-
-		nbt.setTag("items", tags);
-		nbt.setIntArray("modes", modes);
-
+		NBTTagCompound nbt = IControlReceiverFilter.super.getSettings(world, x, y, z);
+		nbt.setIntArray("modes", modes.clone());
 		return nbt;
 	}
 
 	@Override
 	public void pasteSettings(NBTTagCompound nbt, int index, World world, EntityPlayer player, int x, int y, int z) {
 
-		NBTTagList items = nbt.getTagList("items", 10);
-		int listSize = items.tagCount();
+		if (nbt.hasKey("modes")) {
+			NBTTagList items = nbt.getTagList("items", 10);
 
-		if(listSize > 0 && nbt.hasKey("modes")) {
-			for (int i = 0; i < listSize; i++) {
+			for (int i = 0; i < items.tagCount(); i++) {
 				NBTTagCompound slotNBT = items.getCompoundTagAt(i);
-				byte slot = slotNBT.getByte("slot");
-				ItemStack loadedStack = ItemStack.loadItemStackFromNBT(slotNBT);
-
-				if (loadedStack != null && slot > index * 5 && slot < Math.min(index * 5 + 5, 30)) {
-					this.setInventorySlotContents(slot, ItemStack.loadItemStackFromNBT(slotNBT));
-					nextMode(slot);
-					this.getWorldObj().markTileEntityChunkModified(this.xCoord, this.yCoord, this.zCoord, this);
+				int slot = slotNBT.getByte("slot");
+				if (slot >= index * 5 && slot < index * 5 + 5) {
+					pasteFilter(slotNBT, slot);
 				}
 			}
-			modes = nbt.getIntArray("modes");
+
+			modes[index] = nbt.getIntArray("modes")[index];
+			this.markChanged();
 		} else {
 			IControlReceiverFilter.super.pasteSettings(nbt, index, world, player, x, y, z);
 		}
