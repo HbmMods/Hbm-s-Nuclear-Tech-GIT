@@ -10,6 +10,7 @@ import com.hbm.tileentity.TileEntityLoadedBase;
 import com.hbm.tileentity.network.RTTYSystem.RTTYChannel;
 import com.hbm.util.BufferUtil;
 import com.hbm.util.Compat;
+import com.hbm.util.CompatExternal;
 
 import api.hbm.redstoneoverradio.IRORInteractive;
 import api.hbm.redstoneoverradio.RORFunctionException;
@@ -42,7 +43,12 @@ public class TileEntityRadioTorchController extends TileEntityLoadedBase impleme
 			if(channel != null && !channel.isEmpty()) {
 				ForgeDirection dir = ForgeDirection.getOrientation(this.getBlockMetadata()).getOpposite();
 
-				TileEntity tile = Compat.getTileStandard(worldObj, xCoord + dir.offsetX, yCoord + dir.offsetY, zCoord + dir.offsetZ);
+				int tx = xCoord + dir.offsetX;
+				int ty = yCoord + dir.offsetY;
+				int tz = zCoord + dir.offsetZ;
+
+				// To retain the lazyness of Compat.getTileStandard
+				TileEntity tile = Compat.isPositionLoaded(worldObj, tx, tz) ? CompatExternal.getCoreFromPos(worldObj, tx, ty, tz) : null;
 
 				if(tile instanceof IRORInteractive) {
 					IRORInteractive ror = (IRORInteractive) tile;

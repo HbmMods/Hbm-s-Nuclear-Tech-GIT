@@ -7,6 +7,7 @@ import com.hbm.interfaces.IControlReceiver;
 import com.hbm.tileentity.TileEntityLoadedBase;
 import com.hbm.util.BufferUtil;
 import com.hbm.util.Compat;
+import com.hbm.util.CompatExternal;
 
 import api.hbm.redstoneoverradio.IRORValueProvider;
 import cpw.mods.fml.common.Optional;
@@ -42,7 +43,12 @@ public class TileEntityRadioTorchReader extends TileEntityLoadedBase implements 
 		if(!worldObj.isRemote) {
 			ForgeDirection dir = ForgeDirection.getOrientation(this.getBlockMetadata()).getOpposite();
 
-			TileEntity tile = Compat.getTileStandard(worldObj, xCoord + dir.offsetX, yCoord + dir.offsetY, zCoord + dir.offsetZ);
+			int tx = xCoord + dir.offsetX;
+			int ty = yCoord + dir.offsetY;
+			int tz = zCoord + dir.offsetZ;
+
+			// To retain the lazyness of Compat.getTileStandard
+			TileEntity tile = Compat.isPositionLoaded(worldObj, tx, tz) ? CompatExternal.getCoreFromPos(worldObj, tx, ty, tz) : null;
 
 			if(tile instanceof IRORValueProvider) {
 				IRORValueProvider prov = (IRORValueProvider) tile;

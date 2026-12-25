@@ -6,7 +6,7 @@ import java.util.List;
 import com.hbm.blocks.ILookOverlay;
 import com.hbm.inventory.gui.GUIScreenRadioTorchReader;
 import com.hbm.tileentity.network.TileEntityRadioTorchReader;
-import com.hbm.util.Compat;
+import com.hbm.util.CompatExternal;
 import com.hbm.util.i18n.I18nUtil;
 
 import api.hbm.redstoneoverradio.IRORValueProvider;
@@ -34,7 +34,7 @@ public class RadioTorchReader extends RadioTorchBase {
 
 	@Override
 	public boolean canBlockStay(World world, int x, int y, int z, ForgeDirection dir, Block b) {
-		TileEntity tile = Compat.getTileStandard(world, x - dir.offsetX, y - dir.offsetY, z - dir.offsetZ);
+		TileEntity tile = CompatExternal.getCoreFromPos(world, x - dir.offsetX, y - dir.offsetY, z - dir.offsetZ);
 		return tile instanceof IRORValueProvider;
 	}
 

@@ -775,6 +775,7 @@ public class CraftingManager {
 
 		addRecipeAuto(new ItemStack(ModItems.rtty_pager, 1), new Object[] { "R", "C", "S", 'R', ModBlocks.radio_torch_receiver, 'C', DictFrame.fromOne(ModItems.circuit, EnumCircuitType.BASIC), 'S', STEEL.plate() });
 		addRecipeAuto(new ItemStack(ModItems.rtty_designator, 1), new Object[] {"R", "C", "T", 'R', ModBlocks.radio_torch_reader, 'C', DictFrame.fromOne(ModItems.circuit, EnumCircuitType.ANALOG), 'T', ModItems.rangefinder});
+		addRecipeAuto(new ItemStack(ModItems.rtty_door_linker, 1), new Object[] { " A ", "TPR", " P ", 'A', DictFrame.fromOne(ModItems.circuit, EnumCircuitType.ANALOG), 'T', ModBlocks.radio_torch_sender, 'R', ModBlocks.radio_torch_receiver, 'P', STEEL.plate() });
 
 		addRecipeAuto(new ItemStack(ModBlocks.deco_rbmk, 8), new Object[] { "R", 'R', ModBlocks.rbmk_blank });
 		addRecipeAuto(new ItemStack(ModBlocks.deco_rbmk_smooth, 1), new Object[] { "R", 'R', ModBlocks.deco_rbmk });
