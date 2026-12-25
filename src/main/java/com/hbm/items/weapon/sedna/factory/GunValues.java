@@ -25,5 +25,6 @@ public class GunValues {
 		XFactoryRocket.initConfig();
 		XFactoryTool.initConfig();
 		XFactoryTurret.initConfig();
+		XFactoryJetpack.initConfig();
 	}
 }

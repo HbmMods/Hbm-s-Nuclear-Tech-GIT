@@ -48,7 +48,7 @@ public class JetpackGuns {
 		vec.rotateAroundYDeg(playerYaw);
 		
 		for(int i = -1; i <= (amount == 2 ? 1 : -1); i += 2) {
-			EntityBulletBaseMK4 proj = new EntityBulletBaseMK4(player.worldObj, cfg, 5, 0.01F, (float) -Math.toRadians(playerYaw), (float) Math.toRadians(pitch));
+			EntityBulletBaseMK4 proj = new EntityBulletBaseMK4(player.worldObj, cfg, XFactoryJetpack.JETPACK_LMG_DAMAGE.get(), 0.01F, (float) -Math.toRadians(playerYaw), (float) Math.toRadians(pitch));
 			proj.setPositionAndRotation(player.posX + vec.xCoord * i, player.posY + vec.yCoord * i + 0.75, player.posZ + vec.zCoord * i, proj.rotationYaw, proj.rotationPitch);
 			player.worldObj.spawnEntityInWorld(proj);
 		}
@@ -74,7 +74,7 @@ public class JetpackGuns {
 		int shotsFired = JetpackModular.getShotsFired(jetpack);
 		int i = shotsFired % 2 == 0 ? 1 : -1;
 		
-		EntityBulletBaseMK4 proj = new EntityBulletBaseMK4(player.worldObj, cfg, 15, 0.005F, (float) -Math.toRadians(playerYaw), (float) Math.toRadians(pitch));
+		EntityBulletBaseMK4 proj = new EntityBulletBaseMK4(player.worldObj, cfg, XFactoryJetpack.JETPACK_HMG_DAMAGE.get(), 0.005F, (float) -Math.toRadians(playerYaw), (float) Math.toRadians(pitch));
 		proj.setPositionAndRotation(player.posX + vec.xCoord * i, player.posY + vec.yCoord * i + 0.75, player.posZ + vec.zCoord * i, proj.rotationYaw, proj.rotationPitch);
 		player.worldObj.spawnEntityInWorld(proj);
 		
@@ -101,7 +101,7 @@ public class JetpackGuns {
 		for(int i = -1; i <= 1; i += 2) {
 			float beamYaw = (float) -(playerYaw + player.getRNG().nextGaussian() * inaccuracy);
 			float beamPitch = (float) -(pitch + player.getRNG().nextGaussian() * inaccuracy);
-			EntityBulletBeamBase proj = new EntityBulletBeamBase(player, cfg, 25);
+			EntityBulletBeamBase proj = new EntityBulletBeamBase(player, cfg, XFactoryJetpack.JETPACK_LASER_DAMAGE.get());
 			proj.setPositionAndRotation(player.posX + vec.xCoord * i, player.posY + vec.yCoord * i + 0.75, player.posZ + vec.zCoord * i, beamYaw, beamPitch);
 			proj.setHeadingFromCurrentRotation();
 			proj.performHitscanExternal(250);
@@ -129,7 +129,7 @@ public class JetpackGuns {
 		int i = amount % 2 == 0 ? 1 : -1;
 
 		int target = ItemGunStinger.getLockonTarget(player, 150D, 30D); // lol, lmao
-		EntityBulletBaseMK4 proj = new EntityBulletBaseMK4(player.worldObj, cfg, 30, 0F, (float) -Math.toRadians(playerYaw), (float) Math.toRadians(pitch));
+		EntityBulletBaseMK4 proj = new EntityBulletBaseMK4(player.worldObj, cfg, XFactoryJetpack.JETPACK_ROCKET_DAMAGE.get(), 0F, (float) -Math.toRadians(playerYaw), (float) Math.toRadians(pitch));
 		proj.setPositionAndRotation(player.posX + vec.xCoord * i, player.posY + vec.yCoord * i + 0.75, player.posZ + vec.zCoord * i, proj.rotationYaw, proj.rotationPitch);
 		proj.accel = 4;
 		if(target != -1) proj.lockonTarget = player.worldObj.getEntityByID(target);
@@ -158,7 +158,7 @@ public class JetpackGuns {
 		double fuckwitCompensator = 0.6D;
 
 		for(int j = 0; j < cfg.projectilesMin; j++) {
-			EntityBulletBaseMK4 proj = new EntityBulletBaseMK4(player.worldObj, cfg, 250, 0, (float) -Math.toRadians(playerYaw), (float) Math.toRadians(pitch));
+			EntityBulletBaseMK4 proj = new EntityBulletBaseMK4(player.worldObj, cfg, XFactoryJetpack.JETPACK_NUKE_DAMAGE.get(), 0, (float) -Math.toRadians(playerYaw), (float) Math.toRadians(pitch));
 			proj.motionX = player.motionX * fuckwitCompensator;
 			proj.motionY = player.motionY * fuckwitCompensator - j * 0.075; // make hives spread out
 			proj.motionZ = player.motionZ * fuckwitCompensator;

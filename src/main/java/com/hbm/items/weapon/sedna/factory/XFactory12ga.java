@@ -3,6 +3,7 @@ package com.hbm.items.weapon.sedna.factory;
 import java.util.List;
 import java.util.function.BiConsumer;
 import java.util.function.BiFunction;
+import java.util.function.Consumer;
 import java.util.function.Function;
 
 import com.hbm.blocks.ModBlocks;
@@ -35,6 +36,7 @@ import com.hbm.packet.PacketDispatcher;
 import com.hbm.packet.toclient.AuxParticlePacketNT;
 import com.hbm.particle.SpentCasing;
 import com.hbm.particle.SpentCasing.CasingType;
+import com.hbm.particle.helper.FlameCreator;
 import com.hbm.render.anim.AnimationEnums.GunAnimation;
 import com.hbm.render.anim.BusAnimation;
 import com.hbm.render.anim.BusAnimationSequence;
@@ -51,6 +53,7 @@ import net.minecraft.block.material.Material;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.init.Items;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.potion.Potion;
@@ -93,6 +96,8 @@ public class XFactory12ga {
 	public static BulletConfig g12_sub_explosive;
 	public static BulletConfig g12_sub_phosphorus;
 	public static BulletConfig g12_sub_anthrax;
+	
+	public static BulletConfig firebolt;
 
 	public static BiConsumer<EntityBulletBaseMK4, MovingObjectPosition> LAMBDA_STANDARD_EXPLODE = (bullet, mop) -> {
 		Lego.standardExplode(bullet, mop, 2F); bullet.setDead();
@@ -263,11 +268,16 @@ public class XFactory12ga {
 		PacketDispatcher.wrapper.sendToAllAround(new AuxParticlePacketNT(data, x, y, z), new TargetPoint(world.provider.dimensionId, x, y, z, 100));
 	}
 	
+	public static Consumer<Entity> LAMBDA_BALEFIRE = (bullet) -> {
+		if(bullet.worldObj.isRemote && MainRegistry.proxy.me().getDistanceToEntity(bullet) < 100) FlameCreator.composeEffectClient(bullet.worldObj, bullet.posX, bullet.posY - 0.125, bullet.posZ, FlameCreator.META_BALEFIRE);
+	};
+	
 	public static ConfigWrapper<Float> GUN_MARES_LEG_DAMAGE =				new ConfigWrapper(16F);
 	public static ConfigWrapper<Float> GUN_MARES_LEG_AKIMBO_LEFT_DAMAGE =	new ConfigWrapper(16F);
 	public static ConfigWrapper<Float> GUN_MARES_LEG_AKIMBO_RIGHT_DAMAGE =	new ConfigWrapper(16F);
 	public static ConfigWrapper<Float> GUN_BROKEN_DAMAGE =					new ConfigWrapper(48F);
 	public static ConfigWrapper<Float> GUN_LIBERATOR_DAMAGE =				new ConfigWrapper(16F);
+	public static ConfigWrapper<Float> GUN_LIBERATOR_FLAME_DAMAGE =			new ConfigWrapper(50F);
 	public static ConfigWrapper<Float> GUN_SPAS_DAMAGE =					new ConfigWrapper(32F);
 	public static ConfigWrapper<Float> GUN_AUTOSHOTGUN_DAMAGE =				new ConfigWrapper(48F);
 	public static ConfigWrapper<Float> GUN_SHREDDER_DAMAGE =				new ConfigWrapper(50F);
@@ -279,6 +289,7 @@ public class XFactory12ga {
 		ServerConfig.configMap.put("GUN_MARES_LEG_AKIMBO_RIGHT_DAMAGE", GUN_MARES_LEG_AKIMBO_RIGHT_DAMAGE);
 		ServerConfig.configMap.put("GUN_BROKEN_DAMAGE", GUN_BROKEN_DAMAGE);
 		ServerConfig.configMap.put("GUN_LIBERATOR_DAMAGE", GUN_LIBERATOR_DAMAGE);
+		ServerConfig.configMap.put("GUN_LIBERATOR_FLAME_DAMAGE", GUN_LIBERATOR_FLAME_DAMAGE);
 		ServerConfig.configMap.put("GUN_SPAS_DAMAGE", GUN_SPAS_DAMAGE);
 		ServerConfig.configMap.put("GUN_AUTOSHOTGUN_DAMAGE", GUN_AUTOSHOTGUN_DAMAGE);
 		ServerConfig.configMap.put("GUN_SHREDDER_DAMAGE", GUN_SHREDDER_DAMAGE);
@@ -320,6 +331,8 @@ public class XFactory12ga {
 		g12_shredder_explosive =	makeShredderConfig(g12_explosive, g12_sub_explosive);
 		g12_shredder_phosphorus =	makeShredderConfig(g12_phosphorus, g12_sub_phosphorus);
 		g12_shredder_anthrax =		makeShredderConfig(g12_anthrax, g12_sub_anthrax);
+		
+		firebolt = new BulletConfig().setItem(Items.flint).setupDamageClass(DamageClass.FIRE).setOnUpdate(LAMBDA_BALEFIRE).setCorrupted(true).setLife(100).setVel(1F).setSelfDamageDelay(20).setKnockback(2F);
 
 		ModItems.gun_maresleg = new ItemGunBaseNT(WeaponQuality.A_SIDE, new GunConfig()
 				.dura(600).draw(10).inspect(39).reloadSequential(true).crosshair(Crosshair.L_CIRCLE).smoke(Lego.LAMBDA_STANDARD_SMOKE)
@@ -373,6 +386,16 @@ public class XFactory12ga {
 				.setupStandardConfiguration()
 				.anim(LAMBDA_LIBERATOR_ANIMS).orchestra(Orchestras.ORCHESTRA_LIBERATOR)
 				).setDefaultAmmo(EnumAmmo.G12, 12).setUnlocalizedName("gun_liberator");
+		ModItems.gun_liberator_flame = new ItemGunBaseNT(WeaponQuality.CORRUPTED, new GunConfig()
+				.dura(20_000).draw(20).inspect(21).reloadSequential(true).crosshair(Crosshair.L_CIRCLE).smoke(Lego.LAMBDA_STANDARD_SMOKE)
+				.rec(new Receiver(0)
+						.dmg(GUN_LIBERATOR_FLAME_DAMAGE).delay(10).reload(25, 15, 7, 0).jam(45).sound(NTMSounds.GUN_LIBERATOR_FIRE, 1.0F, 0.85F)
+						.mag(new MagazineSingleReload(0, 4).addConfigs(firebolt))
+						.offset(0.75, -0.0625, -0.1875)
+						.setupStandardFire().recoil(LAMBDA_RECOIL_LIBERATOR))
+				.setupStandardConfiguration()
+				.anim(LAMBDA_LIBERATOR_ANIMS).orchestra(Orchestras.ORCHESTRA_LIBERATOR)
+				).setUnlocalizedName("gun_liberator_flame");
 
 		ModItems.gun_spas12 = new ItemGunBaseNT(WeaponQuality.A_SIDE, new GunConfig()
 				.dura(600).draw(20).inspect(39).reloadSequential(true).reloadChangeType(true).crosshair(Crosshair.L_CIRCLE).smoke(Lego.LAMBDA_STANDARD_SMOKE)

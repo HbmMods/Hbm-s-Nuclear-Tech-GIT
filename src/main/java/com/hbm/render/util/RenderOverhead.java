@@ -462,6 +462,7 @@ public class RenderOverhead {
 		if(jetpack == null) return;
 		
 		GL11.glPushMatrix();
+		GLUtil.blendModeAsYouWouldExpect();
 		
 		double pitch = JetpackGuns.getPitch(player) - 90D;
 		double playerYaw = player.rotationYaw;

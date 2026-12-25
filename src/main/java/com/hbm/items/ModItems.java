@@ -1352,6 +1352,7 @@ public class ModItems {
 	public static Item gun_carbine;
 	public static Item gun_am180;
 	public static Item gun_liberator;
+	public static Item gun_liberator_flame;
 	public static Item gun_congolake;
 	public static Item gun_flamer;
 	public static Item gun_flamer_topaz;
@@ -5665,6 +5666,7 @@ public class ModItems {
 		GameRegistry.registerItem(gun_carbine, gun_carbine.getUnlocalizedName());
 		GameRegistry.registerItem(gun_am180, gun_am180.getUnlocalizedName());
 		GameRegistry.registerItem(gun_liberator, gun_liberator.getUnlocalizedName());
+		GameRegistry.registerItem(gun_liberator_flame, gun_liberator_flame.getUnlocalizedName());
 		GameRegistry.registerItem(gun_congolake, gun_congolake.getUnlocalizedName());
 		GameRegistry.registerItem(gun_flamer, gun_flamer.getUnlocalizedName());
 		GameRegistry.registerItem(gun_flamer_topaz, gun_flamer_topaz.getUnlocalizedName());

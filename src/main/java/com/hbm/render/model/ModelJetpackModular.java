@@ -6,6 +6,7 @@ import org.lwjgl.opengl.GL11;
 
 import com.hbm.extprop.HbmPlayerProps;
 import com.hbm.handler.ArmorModHandler;
+import com.hbm.interfaces.NotableComments;
 import com.hbm.items.ModItems;
 import com.hbm.items.armor.jetpack.JetpackModular;
 import com.hbm.items.armor.jetpack.JetpackModular.JetpackMode;
@@ -22,9 +23,11 @@ import net.minecraft.client.renderer.Tessellator;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.ResourceLocation;
 
+@NotableComments
 public class ModelJetpackModular extends ModelArmorBase {
 	
 	public static final ModelJetpackModular INSTANCE = new ModelJetpackModular();
@@ -50,12 +53,16 @@ public class ModelJetpackModular extends ModelArmorBase {
 
 		protected ItemStack stackCtx;
 		protected EntityLivingBase entityCtx;
+		protected double offsetCtx;
 		protected float interpCtx;
 
 		public ModelRendererJetpack() { super(null); }
 		public void setContext(ItemStack stack, EntityLivingBase entity, float interp) {
+			this.offsetCtx = 0D;
+			
 			if(stack != null) {
 				if(stack.getItem() != ModItems.jetpack_modular) {
+					this.offsetCtx = getOffsetFromArmor(stack);
 					ItemStack jetpack = ArmorModHandler.pryMods(stack)[ArmorModHandler.plate_only];
 					if(jetpack.getItem() == ModItems.jetpack_modular) stack = jetpack;
 				}
@@ -74,11 +81,11 @@ public class ModelJetpackModular extends ModelArmorBase {
 				extension = props.prevWingExtension + (props.wingExtension - props.prevWingExtension) * interpCtx;
 				enginesOn = props.jetpackPowered;
 			}
-			renderFromItem(stackCtx, false, 0.0625F, 1 - extension, interpCtx, enginesOn);
+			renderFromItem(stackCtx, false, 0.0625F, 1 - extension, interpCtx, enginesOn, offsetCtx);
 		}
 	}
 	
-	public static void renderFromItem(ItemStack stack, boolean inSlot, float scaleFactor, double wings, float interp, boolean enginesOn) {
+	public static void renderFromItem(ItemStack stack, boolean inSlot, float scaleFactor, double wings, float interp, boolean enginesOn, double offset) {
 
 		GL11.glPushMatrix();
 		GL11.glShadeModel(GL11.GL_SMOOTH);
@@ -88,6 +95,8 @@ public class ModelJetpackModular extends ModelArmorBase {
 			GL11.glRotated(180, 1, 0, 0);
 			GL11.glTranslated(0, -24, 0);
 			GL11.glScaled(scale, scale, scale);
+		} else {
+			GL11.glTranslated(0, 0, offset);
 		}
 
 		bindTexture(ResourceManager.jetpack_base);
@@ -311,5 +320,26 @@ public class ModelJetpackModular extends ModelArmorBase {
 		GL11.glPopAttrib();
 		OpenGlHelper.setLightmapTextureCoords(OpenGlHelper.lightmapTexUnit, lastX, lastY);
 		GL11.glEnable(GL11.GL_LIGHTING);
+	}
+	
+	public static double getOffsetFromArmor(ItemStack stack) {
+		Item item = stack.getItem();
+
+		// making a hashmap with constant lookups would be overkill and perform worse
+		// and using an array lookup table based on IDs would suck for various other reasons
+		// so we just do this and pretend like the world is fine
+		if(item == ModItems.steamsuit_plate) return 3D;
+		if(item == ModItems.t51_plate) return 1D;
+		if(item == ModItems.ajr_plate) return 1D;
+		if(item == ModItems.ajro_plate) return 1D;
+		if(item == ModItems.envsuit_plate) return 3D;
+		if(item == ModItems.hev_plate) return 1D;
+		if(item == ModItems.fau_plate) return 4D;
+		if(item == ModItems.dns_plate) return 2D;
+		if(item == ModItems.trenchmaster_plate) return 4D;
+		if(item == ModItems.taurun_plate) return 4D;
+		if(item == ModItems.ncrpa_plate) return 3D;
+		
+		return 0D;
 	}
 }

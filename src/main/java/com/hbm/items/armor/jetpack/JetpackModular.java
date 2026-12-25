@@ -232,7 +232,7 @@ public class JetpackModular extends ItemArmorMod implements IItemRendererProvide
 			public void renderInventory() { GL11.glScaled(1.125, 1.125, 1.125); GL11.glTranslated(3, -13, 0); }
 			public void renderNonInv() { GL11.glTranslated(0, -6, 1); GL11.glScaled(0.375, 0.375, 0.375);  }
 			public void renderCommonWithStack(ItemStack stack) {
-				ModelJetpackModular.INSTANCE.renderFromItem(stack, true, 1F, 0D, 0F, false);
+				ModelJetpackModular.INSTANCE.renderFromItem(stack, true, 1F, 0D, 0F, false, 0D);
 			}};
 	}
 	

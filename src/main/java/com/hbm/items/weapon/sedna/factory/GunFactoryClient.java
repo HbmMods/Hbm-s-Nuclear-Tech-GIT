@@ -60,7 +60,8 @@ public class GunFactoryClient {
 		MinecraftForgeClient.registerItemRenderer(ModItems.gun_heavy_revolver_protege,		new ItemRenderHeavyRevolver(ResourceManager.heavy_revolver_protege_tex));
 		MinecraftForgeClient.registerItemRenderer(ModItems.gun_carbine,						new ItemRenderCarbine());
 		MinecraftForgeClient.registerItemRenderer(ModItems.gun_am180,						new ItemRenderAm180());
-		MinecraftForgeClient.registerItemRenderer(ModItems.gun_liberator,					new ItemRenderLiberator());
+		MinecraftForgeClient.registerItemRenderer(ModItems.gun_liberator,					new ItemRenderLiberator(ResourceManager.liberator_tex));
+		MinecraftForgeClient.registerItemRenderer(ModItems.gun_liberator_flame,				new ItemRenderLiberator(ResourceManager.liberator_flame_tex));
 		MinecraftForgeClient.registerItemRenderer(ModItems.gun_congolake,					new ItemRenderCongoLake());
 		MinecraftForgeClient.registerItemRenderer(ModItems.gun_flamer,						new ItemRenderFlamer(ResourceManager.flamethrower_tex));
 		MinecraftForgeClient.registerItemRenderer(ModItems.gun_flamer_topaz,				new ItemRenderFlamer(ResourceManager.flamethrower_topaz_tex));
@@ -285,6 +286,7 @@ public class GunFactoryClient {
 		((ItemGunBaseNT) ModItems.gun_carbine)						.getConfig(null, 0).hud(LegoClient.HUD_COMPONENT_DURABILITY, LegoClient.HUD_COMPONENT_AMMO);
 		((ItemGunBaseNT) ModItems.gun_am180)						.getConfig(null, 0).hud(LegoClient.HUD_COMPONENT_DURABILITY, LegoClient.HUD_COMPONENT_AMMO);
 		((ItemGunBaseNT) ModItems.gun_liberator)					.getConfig(null, 0).hud(LegoClient.HUD_COMPONENT_DURABILITY, LegoClient.HUD_COMPONENT_AMMO);
+		((ItemGunBaseNT) ModItems.gun_liberator_flame)				.getConfig(null, 0).hud(LegoClient.HUD_COMPONENT_DURABILITY, LegoClient.HUD_COMPONENT_AMMO);
 		((ItemGunBaseNT) ModItems.gun_congolake)					.getConfig(null, 0).hud(LegoClient.HUD_COMPONENT_DURABILITY, LegoClient.HUD_COMPONENT_AMMO);
 		((ItemGunBaseNT) ModItems.gun_flamer)						.getConfig(null, 0).hud(LegoClient.HUD_COMPONENT_DURABILITY, LegoClient.HUD_COMPONENT_AMMO_NOCOUNTER);
 		((ItemGunBaseNT) ModItems.gun_flamer_topaz)					.getConfig(null, 0).hud(LegoClient.HUD_COMPONENT_DURABILITY, LegoClient.HUD_COMPONENT_AMMO_NOCOUNTER);
