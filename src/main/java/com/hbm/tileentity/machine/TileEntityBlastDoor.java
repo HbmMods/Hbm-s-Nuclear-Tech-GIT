@@ -39,7 +39,7 @@ public class TileEntityBlastDoor extends TileEntityLockableBase {
 
 		if(!worldObj.isRemote) {
 
-			if(!isLocked() && worldObj.isBlockIndirectlyGettingPowered(xCoord, yCoord, zCoord) || worldObj.isBlockIndirectlyGettingPowered(xCoord, yCoord + 6, zCoord)) {
+			if(!isLocked() && (worldObj.isBlockIndirectlyGettingPowered(xCoord, yCoord, zCoord) || worldObj.isBlockIndirectlyGettingPowered(xCoord, yCoord + 6, zCoord))) {
 
 				if(!redstoned) {
 					this.tryToggle();
@@ -211,8 +211,8 @@ public class TileEntityBlastDoor extends TileEntityLockableBase {
 
 			if(!((TileEntityBlastDoor) te0).isLocked()) {
 				((TileEntityBlastDoor) te0).setPins(this.lock);
-				((TileEntityBlastDoor) te0).lock();
 				((TileEntityBlastDoor) te0).setMod(lockMod);
+				((TileEntityBlastDoor) te0).lock();
 			}
 		}
 
@@ -220,8 +220,8 @@ public class TileEntityBlastDoor extends TileEntityLockableBase {
 
 			if(!((TileEntityBlastDoor) te1).isLocked()) {
 				((TileEntityBlastDoor) te1).setPins(this.lock);
-				((TileEntityBlastDoor) te1).lock();
 				((TileEntityBlastDoor) te1).setMod(lockMod);
+				((TileEntityBlastDoor) te1).lock();
 			}
 		}
 
@@ -229,8 +229,8 @@ public class TileEntityBlastDoor extends TileEntityLockableBase {
 
 			if(!((TileEntityBlastDoor) te2).isLocked()) {
 				((TileEntityBlastDoor) te2).setPins(this.lock);
-				((TileEntityBlastDoor) te2).lock();
 				((TileEntityBlastDoor) te2).setMod(lockMod);
+				((TileEntityBlastDoor) te2).lock();
 			}
 		}
 
@@ -238,8 +238,8 @@ public class TileEntityBlastDoor extends TileEntityLockableBase {
 
 			if(!((TileEntityBlastDoor) te3).isLocked()) {
 				((TileEntityBlastDoor) te3).setPins(this.lock);
-				((TileEntityBlastDoor) te3).lock();
 				((TileEntityBlastDoor) te3).setMod(lockMod);
+				((TileEntityBlastDoor) te3).lock();
 			}
 		}
 	}

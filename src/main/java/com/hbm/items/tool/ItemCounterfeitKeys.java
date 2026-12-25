@@ -4,6 +4,7 @@ import java.util.List;
 
 import com.hbm.items.ModItems;
 import com.hbm.tileentity.machine.TileEntityLockableBase;
+import com.hbm.util.CompatExternal;
 
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.Item;
@@ -17,7 +18,7 @@ public class ItemCounterfeitKeys extends Item {
 
 	@Override
 	public boolean onItemUse(ItemStack stack, EntityPlayer player, World world, int x, int y, int z, int b, float f0, float f1, float f2) {
-		TileEntity te = world.getTileEntity(x, y, z);
+		TileEntity te = CompatExternal.getCoreFromPos(world, x, y, z);
 
 		if(te instanceof TileEntityLockableBase) {
 
