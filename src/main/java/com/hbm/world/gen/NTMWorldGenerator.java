@@ -16,6 +16,7 @@ import com.hbm.world.gen.nbt.JigsawPiece;
 import com.hbm.world.gen.nbt.JigsawPool;
 import com.hbm.world.gen.nbt.NBTStructure;
 import com.hbm.world.gen.nbt.SpawnCondition;
+import com.hbm.world.gen.nbt.SpawnCondition.WorldCoordinate;
 
 import cpw.mods.fml.common.IWorldGenerator;
 import cpw.mods.fml.common.eventhandler.SubscribeEvent;
@@ -43,6 +44,28 @@ public class NTMWorldGenerator implements IWorldGenerator {
 	/** Includes biomes with little height variation and sparse vegetation, excludes water biomes */
 	public static boolean isFlatBiome(BiomeGenBase biome) {
 		return biome.heightVariation <= 0.2F && !isWaterBiome(biome) && BiomeDictionary.isBiomeOfType(biome, Type.SPARSE);
+	}
+
+	public static boolean isValidExcavatorBiome(BiomeGenBase biome) {
+		return !isWaterBiome(biome)
+			&& !BiomeDictionary.isBiomeOfType(biome, Type.BEACH)
+			&& (BiomeDictionary.isBiomeOfType(biome, Type.SANDY)
+			|| BiomeDictionary.isBiomeOfType(biome, Type.SNOWY))
+			&& biome.heightVariation <= 0.15F;
+	}
+
+	public static boolean isExcavatorSpawnArea(WorldCoordinate coords) {
+		int cx = coords.coords.chunkXPos * 16 + 8;
+		int cz = coords.coords.chunkZPos * 16 + 8;
+
+		return isValidExcavatorBiome(
+			coords.world.getWorldChunkManager().getBiomeGenAt(cx - 32, cz - 32))
+			&& isValidExcavatorBiome(
+			coords.world.getWorldChunkManager().getBiomeGenAt(cx + 32, cz - 32))
+			&& isValidExcavatorBiome(
+			coords.world.getWorldChunkManager().getBiomeGenAt(cx - 32, cz + 32))
+			&& isValidExcavatorBiome(
+			coords.world.getWorldChunkManager().getBiomeGenAt(cx + 32, cz + 32));
 	}
 
 	public NTMWorldGenerator() {
@@ -284,6 +307,34 @@ public class NTMWorldGenerator implements IWorldGenerator {
 		    structure = new JigsawPiece("submarine", StructureManager.submarine, -10);
 		    spawnWeight = StructureConfig.submarineSpawnWeight;
 		}});
+
+		NBTStructure.registerStructure(0, new SpawnCondition("excavator") {{
+			canSpawn = biome -> isValidExcavatorBiome(biome);
+			canSpawnAt = coords -> isExcavatorSpawnArea(coords);
+			structure = new JigsawPiece("excavator", StructureManager.excavator, -5);
+			spawnWeight = StructureConfig.excavatorSpawnWeight;
+		}});
+
+		NBTStructure.registerStructure(0, new SpawnCondition("endothermic_lab") {{
+			canSpawn = biome -> BiomeDictionary.isBiomeOfType(biome, Type.SNOWY) || BiomeDictionary.isBiomeOfType(biome, Type.COLD);
+			structure = new JigsawPiece("endothermic_lab", StructureManager.endothermic_lab, -18);
+			spawnWeight = StructureConfig.endothermicLabSpawnWeight;
+		}});
+
+		NBTStructure.registerStructure(0, new SpawnCondition("repeater_tower") {{
+			canSpawn = biome -> biome.heightVariation <= 0.3F && !isWaterBiome(biome)
+				&& !BiomeDictionary.isBiomeOfType(biome, Type.SAVANNA)
+				&& !BiomeDictionary.isBiomeOfType(biome, Type.HILLS);
+			structure = new JigsawPiece("repeater_tower", StructureManager.repeater_tower, -9);
+			spawnWeight = StructureConfig.repeaterTowerSpawnWeight;
+		}});
+
+		NBTStructure.registerStructure(0, new SpawnCondition("earth_lance") {{
+			canSpawn = biome -> BiomeDictionary.isBiomeOfType(biome, Type.OCEAN);
+			structure = new JigsawPiece("earth_lance", StructureManager.earth_lance, -60);
+			spawnWeight = StructureConfig.enableOceanStructures ? StructureConfig.earthLanceSpawnWeight : 0;
+		}});
+
 
 		NBTStructure.registerNullWeight(0, StructureConfig.plainsNullWeight, biome -> biome == BiomeGenBase.plains);
 		NBTStructure.registerNullWeight(0, StructureConfig.oceanNullWeight, biome -> BiomeDictionary.isBiomeOfType(biome, Type.OCEAN));
