@@ -325,7 +325,7 @@ public class NTMWorldGenerator implements IWorldGenerator {
 			canSpawn = biome -> biome.heightVariation <= 0.3F && !isWaterBiome(biome)
 				&& !BiomeDictionary.isBiomeOfType(biome, Type.SAVANNA)
 				&& !BiomeDictionary.isBiomeOfType(biome, Type.HILLS);
-			structure = new JigsawPiece("repeater_tower", StructureManager.repeater_tower, -13);
+			structure = new JigsawPiece("repeater_tower", StructureManager.repeater_tower, -9);
 			spawnWeight = StructureConfig.repeaterTowerSpawnWeight;
 		}});
 
