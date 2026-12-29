@@ -56,6 +56,7 @@ public class StructureConfig {
 
 	public static int spireSpawnWeight = 2;
 	public static int altarSpawnWeight = 4;
+	public static int excavatorSpawnWeight = 15;
 	public static int craneSpawnWeight = 20;
 	public static int bunkerSpawnWeight = 6;
 	public static int dishSpawnWeight = 20;
@@ -67,6 +68,10 @@ public class StructureConfig {
 	public static int abandonedArcticStationSpawnWeight = 5;
 	public static int militaryBaseSpawnWeight = 1;
 	public static int submarineSpawnWeight = 2;
+
+	public static int endothermicLabSpawnWeight = 15;
+	public static int repeaterTowerSpawnWeight = 20;
+	public static int earthLanceSpawnWeight = 8;
 
 	// --- Null weights
 	public static int plainsNullWeight = 4;
@@ -132,7 +137,11 @@ public class StructureConfig {
 		militaryBaseSpawnWeight = CommonConfig.createConfigInt(config, CATEGORY_STRUCTURES, "5.46_militaryBaseSpawnWeight", "Spawn weight for military base.", 1);
 		altarSpawnWeight = CommonConfig.createConfigInt(config, CATEGORY_STRUCTURES, "5.57_altarSpawnWeight", "Spawn weight for altar structure.", 2);
 		submarineSpawnWeight = CommonConfig.createConfigInt(config, CATEGORY_STRUCTURES, "5.49_submarineSpawnWeight", "Spawn weight for submarine.", 2);
+		excavatorSpawnWeight = CommonConfig.createConfigInt(config, CATEGORY_STRUCTURES, "5.44_excavatorSpawnWeight", "Spawn weight for excavator structure.", 15);
 
+		endothermicLabSpawnWeight = CommonConfig.createConfigInt(config, CATEGORY_STRUCTURES, "5.45_endothermicLabSpawnWeight", "Spawn weight for endothermic laboratory structure.", 15);
+		repeaterTowerSpawnWeight = CommonConfig.createConfigInt(config, CATEGORY_STRUCTURES, "5.46_repeaterTowerSpawnWeight", "Spawn weight for repeater tower structure.", 20);
+		earthLanceSpawnWeight = CommonConfig.createConfigInt(config, CATEGORY_STRUCTURES, "5.47_earthLanceSpawnWeight", "Spawn weight for earth lance structure.", 8);
 
 		structureMinChunks = CommonConfig.setDef(structureMinChunks, 4);
 		structureMaxChunks = CommonConfig.setDef(structureMaxChunks, 12);
